@@ -1,0 +1,3510 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Giải Phẫu Hệ Cơ - AI Scanner & Flashcard</title>
+  <style>
+    /* =========================================================================
+       1. BIẾN MÀU & CHẾ ĐỘ SÁNG / TỐI (100% CSS TỰ CHỦ, KHÔNG PHỤ THUỘC CDN)
+       ========================================================================= */
+    :root {
+      --bg-body: #f8fafc;
+      --bg-surface: #ffffff;
+      --bg-muted: #f1f5f9;
+      --bg-hover: #e2e8f0;
+      --border: #e2e8f0;
+      --border-strong: #cbd5e1;
+      --text-main: #0f172a;
+      --text-secondary: #475569;
+      --text-muted: #64748b;
+      --primary: #0d9488;
+      --primary-hover: #0f766e;
+      --primary-soft: #f0fdfa;
+      --primary-border: #99f6e4;
+      --indigo: #4f46e5;
+      --indigo-hover: #4338ca;
+      --indigo-soft: #eef2ff;
+      --amber: #d97706;
+      --amber-soft: #fffbeb;
+      --amber-border: #fde68a;
+      --rose: #e11d48;
+      --rose-hover: #be123c;
+      --rose-soft: #fff1f2;
+      --rose-border: #fecdd3;
+      --emerald: #059669;
+      --emerald-soft: #ecfdf5;
+      --emerald-border: #a7f3d0;
+      --shadow-sm: 0 1px 2px rgba(15, 23, 42, 0.05);
+      --shadow-md: 0 4px 12px rgba(15, 23, 42, 0.08);
+      --shadow-lg: 0 12px 28px rgba(15, 23, 42, 0.14);
+      --radius-sm: 8px;
+      --radius-md: 12px;
+      --radius-lg: 16px;
+      --radius-xl: 22px;
+    }
+
+    html.dark {
+      --bg-body: #020617;
+      --bg-surface: #0f172a;
+      --bg-muted: #1e293b;
+      --bg-hover: #334155;
+      --border: #1e293b;
+      --border-strong: #334155;
+      --text-main: #f8fafc;
+      --text-secondary: #cbd5e1;
+      --text-muted: #94a3b8;
+      --primary: #14b8a6;
+      --primary-hover: #0d9488;
+      --primary-soft: rgba(20, 184, 166, 0.14);
+      --primary-border: rgba(20, 184, 166, 0.35);
+      --indigo: #818cf8;
+      --indigo-hover: #6366f1;
+      --indigo-soft: rgba(99, 102, 241, 0.16);
+      --amber: #fbbf24;
+      --amber-soft: rgba(245, 158, 11, 0.14);
+      --amber-border: rgba(245, 158, 11, 0.35);
+      --rose: #fb7185;
+      --rose-hover: #f43f5e;
+      --rose-soft: rgba(244, 63, 94, 0.14);
+      --rose-border: rgba(244, 63, 94, 0.35);
+      --emerald: #34d399;
+      --emerald-soft: rgba(16, 185, 129, 0.15);
+      --emerald-border: rgba(16, 185, 129, 0.35);
+      --shadow-sm: 0 1px 2px rgba(0, 0, 0, 0.25);
+      --shadow-md: 0 6px 16px rgba(0, 0, 0, 0.35);
+      --shadow-lg: 0 16px 32px rgba(0, 0, 0, 0.5);
+    }
+
+    *, *::before, *::after {
+      box-sizing: border-box;
+    }
+
+    body {
+      margin: 0;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+      background-color: var(--bg-body);
+      color: var(--text-main);
+      line-height: 1.5;
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+      transition: background-color 0.2s ease, color 0.2s ease;
+    }
+
+    /* Đảm bảo phần tử ẩn không bao giờ chặn thao tác click */
+    .hidden {
+      display: none !important;
+    }
+
+    /* =========================================================================
+       2. LAYOUT & HEADER
+       ========================================================================= */
+    .container {
+      width: 100%;
+      max-width: 1220px;
+      margin: 0 auto;
+      padding: 0 16px;
+    }
+
+    header.navbar {
+      position: sticky;
+      top: 0;
+      z-index: 30;
+      background-color: var(--bg-surface);
+      border-bottom: 1px solid var(--border);
+      box-shadow: var(--shadow-sm);
+    }
+
+    .nav-inner {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      min-height: 64px;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      cursor: pointer;
+      user-select: none;
+    }
+
+    .brand-icon {
+      width: 38px;
+      height: 38px;
+      border-radius: 11px;
+      background: linear-gradient(135deg, #0d9488, #4f46e5);
+      color: #ffffff;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+    }
+
+    .brand-title {
+      margin: 0;
+      font-size: 16px;
+      font-weight: 700;
+      color: var(--text-main);
+      line-height: 1.2;
+    }
+
+    .brand-sub {
+      margin: 2px 0 0;
+      font-size: 11px;
+      color: var(--text-muted);
+    }
+
+    .nav-tabs {
+      display: flex;
+      align-items: center;
+      gap: 4px;
+      background: var(--bg-muted);
+      padding: 4px;
+      border-radius: var(--radius-md);
+      border: 1px solid var(--border);
+    }
+
+    .nav-tab-btn {
+      border: none;
+      background: transparent;
+      color: var(--text-secondary);
+      font-size: 13px;
+      font-weight: 600;
+      padding: 8px 14px;
+      border-radius: 9px;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      transition: all 0.15s ease;
+      white-space: nowrap;
+      font-family: inherit;
+    }
+
+    .nav-tab-btn:hover {
+      color: var(--text-main);
+    }
+
+    .nav-tab-btn.active {
+      background: var(--bg-surface);
+      color: var(--primary);
+      box-shadow: var(--shadow-sm);
+    }
+
+    .badge-count {
+      font-size: 11px;
+      font-weight: 700;
+      padding: 1px 7px;
+      border-radius: 999px;
+      background: var(--primary-soft);
+      color: var(--primary);
+    }
+
+    .nav-actions {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .status-dot {
+      width: 9px;
+      height: 9px;
+      border-radius: 50%;
+      display: inline-block;
+      background: var(--amber);
+    }
+
+    .status-dot.ready {
+      background: #10b981;
+      box-shadow: 0 0 0 3px rgba(16, 185, 129, 0.2);
+    }
+
+    .mobile-tabs {
+      display: none;
+      gap: 6px;
+      padding: 0 0 10px;
+    }
+
+    main.main-content {
+      flex: 1;
+      padding: 22px 0 48px;
+    }
+
+    /* =========================================================================
+       3. NÚT BẤM, INPUT, CARD, BADGE
+       ========================================================================= */
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      padding: 9px 15px;
+      border-radius: var(--radius-md);
+      font-size: 13.5px;
+      font-weight: 600;
+      border: 1px solid transparent;
+      cursor: pointer;
+      transition: background-color 0.15s ease, border-color 0.15s ease, opacity 0.15s ease;
+      font-family: inherit;
+      text-decoration: none;
+      user-select: none;
+      touch-action: manipulation;
+    }
+
+    .btn:disabled {
+      opacity: 0.6;
+      cursor: not-allowed;
+    }
+
+    .btn-sm {
+      padding: 6px 11px;
+      font-size: 12.5px;
+      border-radius: 9px;
+    }
+
+    .btn-xs {
+      padding: 3px 7px;
+      font-size: 11.5px;
+      border-radius: 6px;
+    }
+
+    .btn-icon {
+      padding: 8px;
+      width: 36px;
+      height: 36px;
+    }
+
+    .btn-primary {
+      background: var(--primary);
+      color: #ffffff;
+    }
+    .btn-primary:hover:not(:disabled) {
+      background: var(--primary-hover);
+    }
+
+    .btn-gradient {
+      background: linear-gradient(135deg, #0d9488, #4f46e5);
+      color: #ffffff;
+    }
+    .btn-gradient:hover:not(:disabled) {
+      opacity: 0.92;
+    }
+
+    .btn-indigo {
+      background: var(--indigo);
+      color: #ffffff;
+    }
+    .btn-indigo:hover:not(:disabled) {
+      background: var(--indigo-hover);
+    }
+
+    .btn-danger {
+      background: var(--rose);
+      color: #ffffff;
+    }
+    .btn-danger:hover:not(:disabled) {
+      background: var(--rose-hover);
+    }
+
+    .btn-success {
+      background: var(--emerald);
+      color: #ffffff;
+    }
+
+    .btn-secondary {
+      background: var(--bg-muted);
+      color: var(--text-main);
+      border-color: var(--border);
+    }
+    .btn-secondary:hover:not(:disabled) {
+      background: var(--bg-hover);
+    }
+
+    .btn-ghost {
+      background: transparent;
+      color: var(--text-secondary);
+    }
+    .btn-ghost:hover:not(:disabled) {
+      background: var(--bg-muted);
+      color: var(--text-main);
+    }
+
+    .card {
+      background: var(--bg-surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-lg);
+      box-shadow: var(--shadow-sm);
+      overflow: hidden;
+    }
+
+    .card-header {
+      padding: 15px 18px;
+      border-bottom: 1px solid var(--border);
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+    }
+
+    .card-header-accent {
+      background: linear-gradient(90deg, var(--primary-soft), var(--indigo-soft));
+    }
+
+    .card-title {
+      margin: 0;
+      font-size: 16px;
+      font-weight: 700;
+      color: var(--text-main);
+    }
+
+    .card-subtitle {
+      margin: 2px 0 0;
+      font-size: 12.5px;
+      color: var(--text-muted);
+    }
+
+    .card-body {
+      padding: 18px;
+    }
+
+    .card-footer {
+      padding: 13px 18px;
+      background: var(--bg-muted);
+      border-top: 1px solid var(--border);
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+    }
+
+    .form-label {
+      display: block;
+      font-size: 12px;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+      color: var(--text-muted);
+      margin-bottom: 6px;
+    }
+
+    .form-control {
+      width: 100%;
+      padding: 9px 12px;
+      border-radius: var(--radius-md);
+      border: 1px solid var(--border-strong);
+      background: var(--bg-body);
+      color: var(--text-main);
+      font-size: 14px;
+      font-family: inherit;
+      transition: border-color 0.15s ease, box-shadow 0.15s ease;
+    }
+
+    .form-control:focus {
+      outline: none;
+      border-color: var(--primary);
+      box-shadow: 0 0 0 3px var(--primary-soft);
+    }
+
+    textarea.form-control {
+      resize: vertical;
+      min-height: 76px;
+    }
+
+    .stack {
+      display: flex;
+      flex-direction: column;
+      gap: 18px;
+    }
+
+    .grid-2 {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 16px;
+    }
+
+    .grid-form-top {
+      display: grid;
+      grid-template-columns: 1.2fr 1fr;
+      gap: 16px;
+    }
+
+    .flex-between {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+    }
+
+    .flex-row {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 8px;
+    }
+
+    /* Alert Boxes */
+    .alert {
+      padding: 12px 15px;
+      border-radius: var(--radius-md);
+      font-size: 13.5px;
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: 12px;
+      border: 1px solid transparent;
+    }
+
+    .alert-warning {
+      background: var(--amber-soft);
+      border-color: var(--amber-border);
+      color: var(--amber);
+    }
+
+    .alert-danger {
+      background: var(--rose-soft);
+      border-color: var(--rose-border);
+      color: var(--rose);
+    }
+
+    .alert-success {
+      background: var(--emerald-soft);
+      border-color: var(--emerald-border);
+      color: var(--emerald);
+    }
+
+    .badge-breadcrumb {
+      display: inline-flex;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 4px;
+      padding: 3px 10px;
+      border-radius: 999px;
+      font-size: 11.5px;
+      font-weight: 700;
+      background: var(--primary-soft);
+      color: var(--primary);
+      border: 1px solid var(--primary-border);
+      line-height: 1.3;
+    }
+
+    .badge-new-cat {
+      background: var(--indigo-soft);
+      color: var(--indigo);
+      border-color: rgba(79, 70, 229, 0.3);
+    }
+
+    /* =========================================================================
+       4. TAB 1: PREVIEW NHIỀU CƠ & HIGHLIGHT FORM
+       ========================================================================= */
+    @keyframes pulseHighlight {
+      0% { box-shadow: 0 0 0 0 rgba(13, 148, 136, 0.45); }
+      70% { box-shadow: 0 0 0 12px rgba(13, 148, 136, 0); }
+      100% { box-shadow: 0 0 0 0 rgba(13, 148, 136, 0); }
+    }
+
+    .highlight-ring {
+      animation: pulseHighlight 1.1s ease-out 2;
+      border-color: var(--primary) !important;
+    }
+
+    .preview-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 14px;
+      max-height: 500px;
+      overflow-y: auto;
+    }
+
+    .preview-item {
+      border: 2px solid var(--border);
+      border-radius: var(--radius-md);
+      padding: 14px;
+      background: var(--bg-body);
+      transition: border-color 0.15s ease, background-color 0.15s ease;
+    }
+
+    .preview-item.selected {
+      border-color: var(--primary);
+      background: var(--primary-soft);
+    }
+
+    .preview-item-head {
+      display: flex;
+      align-items: flex-start;
+      gap: 10px;
+      margin-bottom: 8px;
+      cursor: pointer;
+    }
+
+    .preview-item input[type="checkbox"] {
+      width: 18px;
+      height: 18px;
+      margin-top: 2px;
+      accent-color: var(--primary);
+      cursor: pointer;
+      flex-shrink: 0;
+    }
+
+    .field-list {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+      font-size: 13px;
+      color: var(--text-secondary);
+    }
+
+    .field-box {
+      padding: 8px 11px;
+      border-radius: 9px;
+      background: var(--bg-muted);
+    }
+
+    .field-box strong {
+      color: var(--text-main);
+    }
+
+    .c-origin { color: var(--primary) !important; }
+    .c-insertion { color: var(--indigo) !important; }
+    .c-innervation { color: var(--amber) !important; }
+    .c-action { color: var(--rose) !important; }
+
+    /* =========================================================================
+       5. TAB 2: BỐ CỤC 2 CỘT (CÂY PHÂN NHÓM + DANH SÁCH & FLASHCARD)
+       ========================================================================= */
+    .study-layout {
+      display: grid;
+      grid-template-columns: 310px minmax(0, 1fr);
+      gap: 20px;
+      align-items: start;
+    }
+
+    .tree-sidebar {
+      position: sticky;
+      top: 82px;
+    }
+
+    .tree-list {
+      display: flex;
+      flex-direction: column;
+      gap: 2px;
+      max-height: calc(100vh - 220px);
+      overflow-y: auto;
+      padding: 10px;
+    }
+
+    .tree-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 6px;
+      padding: 7px 8px;
+      border-radius: 9px;
+      cursor: pointer;
+      transition: background-color 0.12s ease, color 0.12s ease;
+      user-select: none;
+      font-size: 13.5px;
+      color: var(--text-secondary);
+    }
+
+    .tree-row:hover {
+      background: var(--bg-muted);
+      color: var(--text-main);
+    }
+
+    .tree-row.active {
+      background: var(--primary-soft);
+      color: var(--primary);
+      font-weight: 700;
+    }
+
+    .tree-row-left {
+      display: flex;
+      align-items: center;
+      gap: 5px;
+      min-width: 0;
+      flex: 1;
+    }
+
+    .tree-toggle {
+      width: 20px;
+      height: 20px;
+      border: none;
+      background: transparent;
+      color: var(--text-muted);
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      border-radius: 5px;
+      cursor: pointer;
+      flex-shrink: 0;
+      font-size: 11px;
+      padding: 0;
+    }
+
+    .tree-toggle:hover {
+      background: var(--bg-hover);
+      color: var(--text-main);
+    }
+
+    .tree-toggle-spacer {
+      width: 20px;
+      flex-shrink: 0;
+    }
+
+    .tree-name {
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .tree-count {
+      font-size: 11px;
+      font-weight: 700;
+      padding: 1px 6px;
+      border-radius: 999px;
+      background: var(--bg-muted);
+      color: var(--text-muted);
+      flex-shrink: 0;
+    }
+
+    .tree-row.active .tree-count {
+      background: var(--primary);
+      color: #ffffff;
+    }
+
+    .tree-actions {
+      display: flex;
+      align-items: center;
+      gap: 2px;
+      opacity: 0.72;
+      flex-shrink: 0;
+    }
+
+    .tree-row:hover .tree-actions,
+    .tree-row.active .tree-actions {
+      opacity: 1;
+    }
+
+    .tree-act-btn {
+      border: none;
+      background: transparent;
+      color: var(--text-muted);
+      width: 24px;
+      height: 24px;
+      border-radius: 6px;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 12px;
+      padding: 0;
+    }
+
+    .tree-act-btn:hover {
+      background: var(--bg-hover);
+      color: var(--text-main);
+    }
+
+    .tree-act-btn.del:hover {
+      background: var(--rose-soft);
+      color: var(--rose);
+    }
+
+    .segmented {
+      display: inline-flex;
+      background: var(--bg-muted);
+      padding: 4px;
+      border-radius: var(--radius-md);
+      border: 1px solid var(--border);
+    }
+
+    .segmented button {
+      border: none;
+      background: transparent;
+      color: var(--text-secondary);
+      padding: 6px 12px;
+      border-radius: 8px;
+      font-size: 12.5px;
+      font-weight: 600;
+      cursor: pointer;
+      font-family: inherit;
+    }
+
+    .segmented button.active {
+      background: var(--bg-surface);
+      color: var(--primary);
+      box-shadow: var(--shadow-sm);
+    }
+
+    .muscle-card {
+      background: var(--bg-surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-lg);
+      padding: 16px;
+      box-shadow: var(--shadow-sm);
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .muscle-card-head {
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: 10px;
+    }
+
+    .muscle-card-title {
+      margin: 6px 0 0;
+      font-size: 16.5px;
+      font-weight: 700;
+      color: var(--text-main);
+    }
+
+    /* Flashcard 3D */
+    .fc-wrapper {
+      max-width: 760px;
+      margin: 0 auto;
+      width: 100%;
+      display: flex;
+      flex-direction: column;
+      gap: 16px;
+    }
+
+    .fc-scene {
+      perspective: 1200px;
+      width: 100%;
+      cursor: pointer;
+      user-select: none;
+    }
+
+    .fc-card-3d {
+      position: relative;
+      width: 100%;
+      min-height: 360px;
+      transform-style: preserve-3d;
+      transition: transform 0.5s cubic-bezier(0.4, 0.2, 0.2, 1);
+    }
+
+    .fc-card-3d.is-flipped {
+      transform: rotateY(180deg);
+    }
+
+    .fc-face {
+      position: absolute;
+      inset: 0;
+      backface-visibility: hidden;
+      -webkit-backface-visibility: hidden;
+      background: var(--bg-surface);
+      border: 2px solid var(--border-strong);
+      border-radius: var(--radius-xl);
+      box-shadow: var(--shadow-md);
+      padding: 26px;
+      display: flex;
+      flex-direction: column;
+    }
+
+    .fc-front {
+      align-items: center;
+      justify-content: center;
+      text-align: center;
+    }
+
+    .fc-front h3 {
+      margin: 14px 0 0;
+      font-size: 26px;
+      font-weight: 800;
+      color: var(--text-main);
+    }
+
+    .fc-hint-text {
+      margin-top: 22px;
+      font-size: 12.5px;
+      color: var(--text-muted);
+    }
+
+    .fc-back {
+      transform: rotateY(180deg);
+      border-color: var(--primary);
+      overflow-y: auto;
+    }
+
+    .fc-back-head {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      border-bottom: 1px solid var(--border);
+      padding-bottom: 12px;
+      margin-bottom: 14px;
+    }
+
+    .fc-back-head h4 {
+      margin: 0;
+      font-size: 18px;
+      color: var(--primary);
+    }
+
+    /* Chế độ Ẩn từng mục tự nhẩm */
+    .reveal-box {
+      padding: 15px;
+      border-radius: var(--radius-md);
+      border: 2px dashed var(--border-strong);
+      background: var(--bg-muted);
+      min-height: 108px;
+      cursor: pointer;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      transition: all 0.15s ease;
+    }
+
+    .reveal-box:hover {
+      border-color: var(--primary);
+    }
+
+    .reveal-box.revealed {
+      border-style: solid;
+      border-color: var(--primary-border);
+      background: var(--bg-surface);
+    }
+
+    .reveal-label {
+      font-size: 12px;
+      font-weight: 800;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+    }
+
+    .reveal-content {
+      margin: 10px 0 0;
+      font-size: 14px;
+      color: var(--text-main);
+    }
+
+    .reveal-placeholder {
+      margin-top: 14px;
+      font-size: 12.5px;
+      color: var(--text-muted);
+      font-weight: 600;
+    }
+
+    /* =========================================================================
+       6. TAB 3: QUIZ
+       ========================================================================= */
+    .quiz-box {
+      max-width: 760px;
+      margin: 0 auto;
+      width: 100%;
+    }
+
+    .radio-card-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 12px;
+    }
+
+    .radio-card {
+      border: 2px solid var(--border);
+      border-radius: var(--radius-md);
+      padding: 14px;
+      cursor: pointer;
+      transition: all 0.15s ease;
+      display: block;
+    }
+
+    .radio-card.selected {
+      border-color: var(--primary);
+      background: var(--primary-soft);
+    }
+
+    .radio-card input {
+      display: none;
+    }
+
+    .progress-track {
+      flex: 1;
+      height: 8px;
+      background: var(--bg-muted);
+      border-radius: 999px;
+      overflow: hidden;
+    }
+
+    .progress-fill {
+      height: 100%;
+      background: var(--primary);
+      transition: width 0.25s ease;
+    }
+
+    .quiz-option-btn {
+      width: 100%;
+      text-align: left;
+      padding: 14px 16px;
+      border-radius: var(--radius-md);
+      border: 2px solid var(--border);
+      background: var(--bg-body);
+      color: var(--text-main);
+      font-size: 14px;
+      font-family: inherit;
+      cursor: pointer;
+      display: flex;
+      align-items: flex-start;
+      gap: 12px;
+      transition: all 0.15s ease;
+    }
+
+    .quiz-option-btn:hover:not(:disabled) {
+      border-color: var(--primary);
+    }
+
+    .quiz-option-btn.correct {
+      border-color: var(--emerald);
+      background: var(--emerald-soft);
+    }
+
+    .quiz-option-btn.wrong {
+      border-color: var(--rose);
+      background: var(--rose-soft);
+    }
+
+    .quiz-option-letter {
+      width: 26px;
+      height: 26px;
+      border-radius: 7px;
+      background: var(--bg-surface);
+      border: 1px solid var(--border-strong);
+      font-size: 12px;
+      font-weight: 700;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+    }
+
+    /* =========================================================================
+       7. MODAL & TOAST & SPINNER
+       ========================================================================= */
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      z-index: 100;
+      background: rgba(15, 23, 42, 0.6);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+    }
+
+    .modal-dialog {
+      width: 100%;
+      max-width: 480px;
+      background: var(--bg-surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-lg);
+      box-shadow: var(--shadow-lg);
+      overflow: hidden;
+    }
+
+    .toast-container {
+      position: fixed;
+      bottom: 20px;
+      right: 20px;
+      z-index: 120;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      max-width: 360px;
+      pointer-events: none;
+    }
+
+    .toast {
+      padding: 12px 16px;
+      border-radius: var(--radius-md);
+      color: #ffffff;
+      font-size: 13.5px;
+      font-weight: 600;
+      box-shadow: var(--shadow-md);
+      pointer-events: auto;
+    }
+
+    .toast-success { background: #0d9488; }
+    .toast-error { background: #e11d48; }
+    .toast-info { background: #334155; }
+
+    .spinner {
+      width: 16px;
+      height: 16px;
+      border: 2.5px solid rgba(255, 255, 255, 0.35);
+      border-top-color: #ffffff;
+      border-radius: 50%;
+      animation: spin 0.7s linear infinite;
+    }
+
+    @keyframes spin {
+      to { transform: rotate(360deg); }
+    }
+
+    .input-with-btn {
+      position: relative;
+      display: flex;
+      align-items: center;
+    }
+
+    .input-with-btn .form-control {
+      padding-right: 72px;
+    }
+
+    .input-right-btn {
+      position: absolute;
+      right: 6px;
+      border: none;
+      background: var(--bg-muted);
+      color: var(--text-secondary);
+      padding: 5px 10px;
+      border-radius: 8px;
+      font-size: 12px;
+      font-weight: 600;
+      cursor: pointer;
+      font-family: inherit;
+    }
+
+    .empty-state {
+      text-align: center;
+      padding: 44px 20px;
+      background: var(--bg-surface);
+      border: 2px dashed var(--border-strong);
+      border-radius: var(--radius-lg);
+      color: var(--text-muted);
+    }
+
+    /* =========================================================================
+       8. RESPONSIVE MOBILE & TABLET
+       ========================================================================= */
+    @media (max-width: 900px) {
+      .study-layout {
+        grid-template-columns: 1fr;
+      }
+      .tree-sidebar {
+        position: static;
+      }
+      .tree-list {
+        max-height: 280px;
+      }
+    }
+
+    @media (max-width: 768px) {
+      .nav-tabs {
+        display: none;
+      }
+      .mobile-tabs {
+        display: flex;
+      }
+      .mobile-tabs .nav-tab-btn {
+        flex: 1;
+        justify-content: center;
+        background: var(--bg-muted);
+        font-size: 12.5px;
+        padding: 8px 6px;
+      }
+      .mobile-tabs .nav-tab-btn.active {
+        background: var(--primary);
+        color: #ffffff;
+      }
+      .brand-sub {
+        display: none;
+      }
+      .grid-2, .grid-form-top, .preview-grid, .radio-card-grid {
+        grid-template-columns: 1fr;
+      }
+      .fc-face {
+        padding: 20px;
+      }
+      .fc-front h3 {
+        font-size: 22px;
+      }
+    }
+  </style>
+</head>
+<body>
+
+  <!-- ==================== THANH ĐIỀU HƯỚNG ==================== -->
+  <header class="navbar">
+    <div class="container">
+      <div class="nav-inner">
+        <div class="brand" id="brand-logo" role="button" tabindex="0">
+          <div class="brand-icon" aria-hidden="true">
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><polyline points="22 12 18 12 15 21 9 3 6 12 2 12"></polyline></svg>
+          </div>
+          <div>
+            <h1 class="brand-title">Giải Phẫu Hệ Cơ</h1>
+            <p class="brand-sub">Phân nhóm đa cấp • AI Scanner • Flashcard • Quiz</p>
+          </div>
+        </div>
+
+        <!-- Tabs Desktop -->
+        <nav class="nav-tabs" aria-label="Điều hướng chính">
+          <button type="button" class="nav-tab-btn active" data-tab="scanner">✨ Thêm & Quét AI</button>
+          <button type="button" class="nav-tab-btn" data-tab="study">📚 Danh sách & Flashcard <span class="badge-count" id="badge-count-desktop">0</span></button>
+          <button type="button" class="nav-tab-btn" data-tab="quiz">📝 Kiểm tra (Quiz)</button>
+        </nav>
+
+        <!-- Nút Cài đặt API & Sáng/Tối -->
+        <div class="nav-actions">
+          <button type="button" class="btn btn-secondary btn-sm" id="btn-open-settings">
+            <span class="status-dot" id="api-status-dot"></span>
+            <span>Cài đặt API</span>
+          </button>
+          <button type="button" class="btn btn-secondary btn-icon" id="btn-toggle-theme" title="Chuyển chế độ Sáng/Tối" aria-label="Chuyển chế độ Sáng/Tối">
+            <span id="theme-icon">🌙</span>
+          </button>
+        </div>
+      </div>
+
+      <!-- Tabs Mobile -->
+      <nav class="mobile-tabs" aria-label="Điều hướng di động">
+        <button type="button" class="nav-tab-btn active" data-tab="scanner">✨ Quét AI</button>
+        <button type="button" class="nav-tab-btn" data-tab="study">📚 Thẻ (<span id="badge-count-mobile">0</span>)</button>
+        <button type="button" class="nav-tab-btn" data-tab="quiz">📝 Quiz</button>
+      </nav>
+    </div>
+  </header>
+
+  <!-- ==================== NỘI DUNG CHÍNH ==================== -->
+  <main class="main-content">
+    <div class="container">
+
+      <!-- ==================== TAB 1: THÊM & QUÉT AI ==================== -->
+      <section id="tab-scanner" class="stack">
+        <!-- Nhắc nhở khi chưa có API Key -->
+        <div id="api-reminder-banner" class="alert alert-warning hidden">
+          <div>
+            <strong>Chưa cấu hình Gemini API Key</strong>
+            <div style="margin-top: 2px; font-size: 13px;">Nhập API Key của bạn để sử dụng tính năng tự động quét văn bản giải phẫu & tự phân nhóm bằng Gemini AI.</div>
+          </div>
+          <button type="button" class="btn btn-primary btn-sm" id="btn-banner-settings">Nhập API Key</button>
+        </div>
+
+        <!-- Khối Quét AI -->
+        <div class="card">
+          <div class="card-header card-header-accent">
+            <div>
+              <h2 class="card-title">✨ Quét văn bản bằng Gemini AI</h2>
+              <p class="card-subtitle">Dán đoạn giáo trình hoặc ghi chú giải phẫu — AI tự động trích xuất cơ và phân vào đúng nhánh nhóm con</p>
+            </div>
+            <button type="button" class="btn btn-secondary btn-sm" id="btn-fill-sample">📄 Dán văn bản mẫu</button>
+          </div>
+          <div class="card-body stack" style="gap: 14px;">
+            <textarea id="ai-input-text" class="form-control" rows="5" placeholder="Dán văn bản giải phẫu tại đây. Ví dụ: Vùng cẳng tay trước - Lớp nông gồm cơ sấp tròn, cơ gấp cổ tay quay... Lớp sâu gồm cơ gấp các ngón tay sâu, cơ gấp ngón cái dài..."></textarea>
+
+            <div id="ai-error-box" class="alert alert-danger hidden">
+              <span id="ai-error-msg"></span>
+            </div>
+
+            <div class="flex-between">
+              <div style="font-size: 12.5px; color: var(--text-muted);">
+                Model đang dùng: <strong id="current-model-label" style="color: var(--text-main);">gemini-2.5-flash</strong>
+              </div>
+              <div class="flex-row">
+                <button type="button" class="btn btn-ghost btn-sm" id="btn-clear-scanner">Xóa ô nhập</button>
+                <button type="button" class="btn btn-gradient" id="btn-scan-ai">
+                  <span id="scan-spinner" class="spinner hidden"></span>
+                  <span id="scan-btn-text">Quét bằng Gemini AI</span>
+                </button>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Khối Preview khi AI tìm thấy >= 2 cơ -->
+        <div id="ai-multi-preview" class="card hidden" style="border: 2px solid var(--primary);">
+          <div class="card-header card-header-accent">
+            <div>
+              <h3 class="card-title">AI đã phát hiện <span id="ai-multi-count" class="badge-breadcrumb">0</span> cơ</h3>
+              <p class="card-subtitle">Tích chọn các cơ muốn lưu (có thể đổi nhóm hoặc để hệ thống tự tạo nhánh nhóm con mới)</p>
+            </div>
+            <div class="flex-row">
+              <button type="button" class="btn btn-secondary btn-sm" id="btn-preview-select-all">Chọn tất cả</button>
+              <button type="button" class="btn btn-secondary btn-sm" id="btn-preview-deselect-all">Bỏ chọn</button>
+              <button type="button" class="btn btn-ghost btn-sm" id="btn-preview-close">✕ Đóng</button>
+            </div>
+          </div>
+          <div class="card-body">
+            <div id="ai-multi-list" class="preview-grid"></div>
+          </div>
+          <div class="card-footer">
+            <span id="ai-selected-summary" style="font-size: 13px; font-weight: 600;">Đã chọn 0 cơ</span>
+            <button type="button" class="btn btn-primary" id="btn-save-preview-selected">Lưu các cơ đã chọn vào bộ thẻ</button>
+          </div>
+        </div>
+
+        <!-- Khối Form Nhập / Sửa thủ công -->
+        <div id="manual-form-card" class="card">
+          <div class="card-header">
+            <div>
+              <h2 class="card-title" id="form-title">✏️ Nhập / Chỉnh sửa thủ công</h2>
+              <p class="card-subtitle" id="form-subtitle">Điền thông tin chi tiết của cơ và chọn nhóm phân cấp</p>
+            </div>
+            <button type="button" class="btn btn-secondary btn-sm hidden" id="btn-cancel-edit">Hủy sửa</button>
+          </div>
+          <form id="muscle-form" class="card-body stack" style="gap: 14px;">
+            <input type="hidden" id="edit-muscle-id" value="" />
+            <div id="ai-suggested-path-bar" class="alert alert-success hidden" style="align-items: center;">
+              <div>
+                <strong>AI gợi ý nhóm mới:</strong> <span id="ai-suggested-path-text"></span>
+              </div>
+              <button type="button" class="btn btn-primary btn-sm" id="btn-apply-suggested-path">+ Tạo & Chọn nhóm này</button>
+            </div>
+
+            <div class="grid-form-top">
+              <div>
+                <label class="form-label" for="input-name">Tên cơ *</label>
+                <input type="text" id="input-name" class="form-control" required placeholder="VD: Cơ gấp các ngón tay nông" />
+              </div>
+              <div>
+                <div class="flex-between" style="margin-bottom: 6px;">
+                  <label class="form-label" for="input-category" style="margin: 0;">Nhóm giải phẫu *</label>
+                  <button type="button" class="btn btn-secondary btn-xs" id="btn-quick-add-cat">+ Tạo nhóm nhanh</button>
+                </div>
+                <select id="input-category" class="form-control"></select>
+              </div>
+            </div>
+
+            <div class="grid-2">
+              <div>
+                <label class="form-label" for="input-origin">Nguyên ủy *</label>
+                <textarea id="input-origin" class="form-control" rows="2" required placeholder="Vị trí xuất phát của cơ..."></textarea>
+              </div>
+              <div>
+                <label class="form-label" for="input-insertion">Bám tận *</label>
+                <textarea id="input-insertion" class="form-control" rows="2" required placeholder="Vị trí bám tận của cơ..."></textarea>
+              </div>
+              <div>
+                <label class="form-label" for="input-innervation">Thần kinh chi phối *</label>
+                <textarea id="input-innervation" class="form-control" rows="2" required placeholder="VD: Thần kinh giữa (C7 - T1)"></textarea>
+              </div>
+              <div>
+                <label class="form-label" for="input-action">Động tác *</label>
+                <textarea id="input-action" class="form-control" rows="2" required placeholder="Chức năng vận động chính..."></textarea>
+              </div>
+            </div>
+
+            <div class="flex-row" style="justify-content: flex-end; padding-top: 6px;">
+              <button type="button" class="btn btn-ghost" id="btn-reset-form">Làm trống</button>
+              <button type="submit" class="btn btn-primary" id="btn-save-muscle">Lưu cơ vào bộ thẻ</button>
+            </div>
+          </form>
+        </div>
+      </section>
+
+      <!-- ==================== TAB 2: DANH SÁCH & FLASHCARD ==================== -->
+      <section id="tab-study" class="hidden">
+        <div class="study-layout">
+          <!-- Cột trái: Cây Phân Nhóm Đa Cấp -->
+          <aside class="card tree-sidebar">
+            <div class="card-header" style="padding: 13px 14px;">
+              <h2 class="card-title" style="font-size: 15px;">🗂 Cây Phân Nhóm</h2>
+              <button type="button" class="btn btn-primary btn-xs" id="btn-add-root-cat">+ Nhóm gốc</button>
+            </div>
+            <div id="category-tree-list" class="tree-list"></div>
+          </aside>
+
+          <!-- Cột phải: Công cụ + Danh sách / Flashcard -->
+          <div class="stack">
+            <!-- Thanh công cụ -->
+            <div class="card">
+              <div class="card-body stack" style="gap: 12px;">
+                <div class="flex-between">
+                  <div style="flex: 1; min-width: 210px;">
+                    <input type="text" id="search-input" class="form-control" placeholder="🔍 Tìm theo tên cơ, nguyên ủy, bám tận, thần kinh..." />
+                  </div>
+                  <div class="flex-row">
+                    <div class="segmented">
+                      <button type="button" id="btn-mode-list" class="active">Danh sách</button>
+                      <button type="button" id="btn-mode-flashcard">Flashcard</button>
+                    </div>
+                    <button type="button" class="btn btn-secondary btn-sm" id="btn-export-json">⬇ Xuất JSON</button>
+                    <button type="button" class="btn btn-secondary btn-sm" id="btn-import-json">⬆ Nhập JSON</button>
+                  </div>
+                </div>
+                <div class="flex-between" style="font-size: 12.5px; color: var(--text-muted);">
+                  <div>Đang xem: <strong id="active-category-label" style="color: var(--primary);">Tất cả cơ</strong></div>
+                  <div id="filtered-count-label">0 cơ</div>
+                </div>
+              </div>
+            </div>
+
+            <!-- Chế độ Danh sách -->
+            <div id="study-list-view">
+              <div id="muscle-cards-grid" class="grid-2"></div>
+              <div id="empty-list-state" class="empty-state hidden">
+                <strong>Không tìm thấy cơ nào trong nhóm này</strong>
+                <p style="margin: 6px 0 0; font-size: 13px;">Thử chọn nhóm khác ở Cây Phân Nhóm, đổi từ khóa hoặc thêm cơ mới ở tab Quét AI.</p>
+              </div>
+            </div>
+
+            <!-- Chế độ Flashcard -->
+            <div id="study-flashcard-view" class="stack hidden">
+              <div class="card">
+                <div class="card-body flex-between">
+                  <div class="flex-row">
+                    <div class="segmented">
+                      <button type="button" id="btn-fc-style-flip" class="active">Lật thẻ 3D</button>
+                      <button type="button" id="btn-fc-style-reveal">Ẩn từng mục (Tự nhẩm)</button>
+                    </div>
+                    <button type="button" class="btn btn-secondary btn-sm" id="btn-fc-shuffle">🔀 Trộn thẻ</button>
+                  </div>
+                  <label style="display: inline-flex; align-items: center; gap: 7px; font-size: 13px; font-weight: 600; cursor: pointer;">
+                    <input type="checkbox" id="fc-show-region-hint" checked style="width: 16px; height: 16px; accent-color: var(--primary);" />
+                    <span>Hiện gợi ý đường dẫn nhóm</span>
+                  </label>
+                </div>
+              </div>
+
+              <div id="fc-empty-state" class="empty-state hidden">
+                Chưa có thẻ nào trong nhóm đang chọn để học Flashcard.
+              </div>
+
+              <div id="fc-stage" class="fc-wrapper">
+                <div class="flex-between" style="font-size: 12.5px; color: var(--text-muted); font-weight: 600;">
+                  <span id="fc-progress-text">Thẻ 1 / 5</span>
+                  <span>Phím tắt: ← / → chuyển thẻ • Space lật thẻ</span>
+                </div>
+
+                <!-- Kiểu 1: Lật thẻ 3D -->
+                <div id="fc-mode-flip-container" class="fc-scene">
+                  <div id="fc-3d-inner" class="fc-card-3d">
+                    <div class="fc-face fc-front">
+                      <span id="fc-front-region" class="badge-breadcrumb">Chi trên</span>
+                      <h3 id="fc-front-name">Cơ nhị đầu cánh tay</h3>
+                      <div class="fc-hint-text">👆 Bấm vào thẻ hoặc nhấn Space để xem đáp án</div>
+                    </div>
+                    <div class="fc-face fc-back">
+                      <div class="fc-back-head">
+                        <h4 id="fc-back-name">Cơ nhị đầu cánh tay</h4>
+                        <span id="fc-back-region" class="badge-breadcrumb">Chi trên</span>
+                      </div>
+                      <div class="grid-2" style="gap: 10px;">
+                        <div class="field-box"><strong class="c-origin">Nguyên ủy:</strong><div id="fc-back-origin" style="margin-top: 4px;"></div></div>
+                        <div class="field-box"><strong class="c-insertion">Bám tận:</strong><div id="fc-back-insertion" style="margin-top: 4px;"></div></div>
+                        <div class="field-box"><strong class="c-innervation">Thần kinh chi phối:</strong><div id="fc-back-innervation" style="margin-top: 4px;"></div></div>
+                        <div class="field-box"><strong class="c-action">Động tác:</strong><div id="fc-back-action" style="margin-top: 4px;"></div></div>
+                      </div>
+                    </div>
+                  </div>
+                </div>
+
+                <!-- Kiểu 2: Ẩn từng mục tự nhẩm -->
+                <div id="fc-mode-reveal-container" class="card hidden">
+                  <div class="card-header">
+                    <div>
+                      <span id="fc-rev-region" class="badge-breadcrumb" style="margin-bottom: 6px;">Chi trên</span>
+                      <h3 id="fc-rev-name" class="card-title" style="font-size: 20px;">Cơ nhị đầu cánh tay</h3>
+                    </div>
+                    <button type="button" class="btn btn-secondary btn-sm" id="btn-reveal-all">Hiện tất cả</button>
+                  </div>
+                  <div class="card-body">
+                    <div id="fc-reveal-grid" class="grid-2"></div>
+                  </div>
+                </div>
+
+                <div class="flex-row" style="justify-content: center; gap: 14px;">
+                  <button type="button" class="btn btn-secondary" id="btn-fc-prev">← Thẻ trước</button>
+                  <button type="button" class="btn btn-primary" id="btn-fc-next">Thẻ sau →</button>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- ==================== TAB 3: KIỂM TRA (QUIZ) ==================== -->
+      <section id="tab-quiz" class="stack hidden">
+        <!-- Cấu hình Quiz -->
+        <div id="quiz-setup-panel" class="card quiz-box">
+          <div class="card-header card-header-accent">
+            <div>
+              <h2 class="card-title">📝 Cấu hình bài kiểm tra Giải phẫu</h2>
+              <p class="card-subtitle">Tự động sinh câu hỏi theo nhóm lớn hoặc nhóm con bạn chọn</p>
+            </div>
+          </div>
+          <div class="card-body stack" style="gap: 18px;">
+            <div>
+              <label class="form-label" for="quiz-category">1. Phạm vi kiểm tra (Chọn nhóm cha sẽ bao gồm cả nhóm con)</label>
+              <select id="quiz-category" class="form-control"></select>
+            </div>
+
+            <div>
+              <label class="form-label">2. Hình thức kiểm tra</label>
+              <div class="radio-card-grid" id="quiz-type-group">
+                <label class="radio-card selected" data-quiz-type="mcq">
+                  <input type="radio" name="quiz-type" value="mcq" checked />
+                  <strong>Trắc nghiệm (4 đáp án)</strong>
+                  <div style="font-size: 12.5px; color: var(--text-muted); margin-top: 4px;">Hỏi xuôi & ngược, chấm điểm và giải thích ngay.</div>
+                </label>
+                <label class="radio-card" data-quiz-type="fill">
+                  <input type="radio" name="quiz-type" value="fill" />
+                  <strong>Điền từ / Tự kiểm tra</strong>
+                  <div style="font-size: 12.5px; color: var(--text-muted); margin-top: 4px;">Gõ câu trả lời, so sánh đáp án chuẩn và tự chấm.</div>
+                </label>
+              </div>
+            </div>
+
+            <div>
+              <label class="form-label" for="quiz-count">3. Số lượng câu hỏi</label>
+              <select id="quiz-count" class="form-control">
+                <option value="5">5 câu</option>
+                <option value="10">10 câu</option>
+                <option value="15">15 câu</option>
+                <option value="all">Tất cả các cơ trong phạm vi</option>
+              </select>
+            </div>
+
+            <button type="button" class="btn btn-gradient" id="btn-start-quiz" style="width: 100%; padding: 12px;">▶ Bắt đầu kiểm tra</button>
+          </div>
+        </div>
+
+        <!-- Đang làm Quiz -->
+        <div id="quiz-active-panel" class="stack quiz-box hidden">
+          <div class="card">
+            <div class="card-body flex-between">
+              <div style="display: flex; align-items: center; gap: 12px; flex: 1;">
+                <span id="quiz-progress-label" style="font-size: 13px; font-weight: 700; white-space: nowrap;">Câu 1 / 5</span>
+                <div class="progress-track">
+                  <div id="quiz-progress-bar" class="progress-fill" style="width: 20%;"></div>
+                </div>
+              </div>
+              <div class="flex-row">
+                <span id="quiz-score-live" class="badge-breadcrumb">Đúng: 0</span>
+                <button type="button" class="btn btn-ghost btn-sm" id="btn-quit-quiz">Thoát</button>
+              </div>
+            </div>
+          </div>
+
+          <div class="card">
+            <div class="card-body stack" style="gap: 16px;">
+              <div>
+                <span id="quiz-q-badge" class="badge-breadcrumb" style="margin-bottom: 8px;">Chi trên</span>
+                <h3 id="quiz-q-text" style="margin: 0; font-size: 19px; line-height: 1.4;"></h3>
+              </div>
+
+              <!-- Trắc nghiệm -->
+              <div id="quiz-mcq-options" class="stack hidden" style="gap: 10px;"></div>
+
+              <!-- Điền từ -->
+              <div id="quiz-fill-area" class="stack hidden" style="gap: 12px;">
+                <textarea id="quiz-fill-input" class="form-control" rows="3" placeholder="Nhập câu trả lời của bạn tại đây..."></textarea>
+                <div id="quiz-fill-check-wrap">
+                  <button type="button" class="btn btn-indigo" id="btn-check-fill">Kiểm tra đáp án</button>
+                </div>
+                <div id="quiz-fill-compare" class="stack hidden" style="gap: 12px;">
+                  <div class="grid-2">
+                    <div class="field-box">
+                      <strong>Câu trả lời của bạn:</strong>
+                      <div id="quiz-fill-user-val" style="margin-top: 6px; white-space: pre-wrap;"></div>
+                    </div>
+                    <div class="field-box" style="background: var(--primary-soft); border: 1px solid var(--primary-border);">
+                      <strong class="c-origin">Đáp án chuẩn:</strong>
+                      <div id="quiz-fill-correct-val" style="margin-top: 6px;"></div>
+                    </div>
+                  </div>
+                  <div class="flex-row">
+                    <span style="font-size: 13px; color: var(--text-muted); font-weight: 600;">Tự đánh giá:</span>
+                    <button type="button" class="btn btn-success btn-sm" id="btn-grade-correct">✓ Tôi trả lời Đúng</button>
+                    <button type="button" class="btn btn-danger btn-sm" id="btn-grade-wrong">↺ Cần ôn lại</button>
+                  </div>
+                </div>
+              </div>
+
+              <!-- Giải thích chi tiết -->
+              <div id="quiz-explanation-box" class="field-box hidden" style="border: 1px solid var(--border-strong); padding: 14px;">
+                <div style="font-weight: 700; color: var(--primary); margin-bottom: 8px;">📖 Giải thích chi tiết: <span id="quiz-exp-name" style="color: var(--text-main);"></span></div>
+                <div class="grid-2" style="gap: 8px; font-size: 13px;">
+                  <div><strong>Nguyên ủy:</strong> <span id="quiz-exp-origin"></span></div>
+                  <div><strong>Bám tận:</strong> <span id="quiz-exp-insertion"></span></div>
+                  <div><strong>Thần kinh:</strong> <span id="quiz-exp-innervation"></span></div>
+                  <div><strong>Động tác:</strong> <span id="quiz-exp-action"></span></div>
+                </div>
+              </div>
+
+              <div id="quiz-next-wrap" class="hidden" style="display: flex; justify-content: flex-end;">
+                <button type="button" class="btn btn-primary" id="btn-quiz-next">Câu tiếp theo →</button>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Tổng kết Quiz -->
+        <div id="quiz-summary-panel" class="card quiz-box hidden">
+          <div class="card-body stack" style="text-align: center; gap: 18px;">
+            <div style="font-size: 42px;">🏆</div>
+            <div>
+              <h2 class="card-title" style="font-size: 22px;">Hoàn thành bài kiểm tra!</h2>
+              <div id="quiz-final-score" style="font-size: 28px; font-weight: 800; color: var(--primary); margin-top: 6px;">0 / 0 (0%)</div>
+            </div>
+
+            <div id="quiz-wrong-section" class="hidden" style="text-align: left;">
+              <h3 style="margin: 0 0 10px; font-size: 14px; color: var(--rose);">Các câu cần ôn lại:</h3>
+              <div id="quiz-wrong-list" class="stack" style="gap: 10px;"></div>
+            </div>
+
+            <div>
+              <button type="button" class="btn btn-primary" id="btn-quiz-restart">↺ Làm bài kiểm tra mới</button>
+            </div>
+          </div>
+        </div>
+      </section>
+
+    </div>
+  </main>
+
+  <!-- ==================== MODAL THÊM / SỬA NHÓM PHÂN CẤP ==================== -->
+  <div id="category-modal" class="modal-backdrop hidden" role="dialog" aria-modal="true">
+    <div class="modal-dialog" style="max-width: 440px;">
+      <div class="card-header">
+        <h3 class="card-title" id="cat-modal-title">🗂 Thêm nhóm mới</h3>
+        <button type="button" class="btn btn-ghost btn-sm" id="btn-close-cat-modal">✕</button>
+      </div>
+      <form id="category-form">
+        <div class="card-body stack" style="gap: 14px;">
+          <input type="hidden" id="cat-modal-id" value="" />
+          <div>
+            <label class="form-label" for="cat-modal-name">Tên nhóm *</label>
+            <input type="text" id="cat-modal-name" class="form-control" required placeholder="VD: Vùng cẳng tay trước, Lớp nông..." />
+          </div>
+          <div>
+            <label class="form-label" for="cat-modal-parent">Nhóm cha</label>
+            <select id="cat-modal-parent" class="form-control"></select>
+          </div>
+        </div>
+        <div class="card-footer" style="justify-content: flex-end;">
+          <button type="button" class="btn btn-ghost" id="btn-cancel-cat-modal">Hủy</button>
+          <button type="submit" class="btn btn-primary" id="btn-save-cat-modal">Lưu nhóm</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- ==================== MODAL CÀI ĐẶT API ==================== -->
+  <div id="settings-modal" class="modal-backdrop hidden" role="dialog" aria-modal="true">
+    <div class="modal-dialog">
+      <div class="card-header">
+        <h3 class="card-title">⚙️ Cài đặt Gemini API</h3>
+        <button type="button" class="btn btn-ghost btn-sm" id="btn-close-settings">✕</button>
+      </div>
+      <div class="card-body stack" style="gap: 16px;">
+        <div>
+          <label class="form-label" for="modal-api-key">Gemini API Key (Lưu cục bộ trên trình duyệt)</label>
+          <div class="input-with-btn">
+            <input type="password" id="modal-api-key" class="form-control" placeholder="Dán API Key (AIza...)" />
+            <button type="button" class="input-right-btn" id="btn-toggle-key-vis">Hiện</button>
+          </div>
+          <div class="flex-between" style="margin-top: 6px; font-size: 12px; color: var(--text-muted);">
+            <span>Tuyệt đối không gửi key đi nơi khác ngoài Google API.</span>
+            <button type="button" class="btn btn-ghost btn-sm" id="btn-clear-api-key" style="color: var(--rose); padding: 2px 6px;">Xóa Key</button>
+          </div>
+        </div>
+
+        <div>
+          <div class="flex-between" style="margin-bottom: 6px;">
+            <label class="form-label" for="modal-model-select" style="margin: 0;">Model Gemini</label>
+            <button type="button" class="btn btn-secondary btn-sm" id="btn-fetch-models">🔄 Kiểm tra & Tải Model từ Key</button>
+          </div>
+          <select id="modal-model-select" class="form-control">
+            <option value="gemini-2.5-flash">gemini-2.5-flash (Khuyên dùng)</option>
+            <option value="gemini-2.0-flash">gemini-2.0-flash</option>
+            <option value="gemini-2.5-flash-lite">gemini-2.5-flash-lite</option>
+            <option value="gemini-1.5-flash-latest">gemini-1.5-flash-latest</option>
+            <option value="custom">Nhập tên model thủ công...</option>
+          </select>
+          <input type="text" id="modal-model-custom" class="form-control hidden" style="margin-top: 8px;" placeholder="Nhập Model ID (VD: gemini-2.0-flash-lite)" />
+          <div id="modal-models-status" class="alert hidden" style="margin-top: 8px; padding: 8px 12px; font-size: 12.5px;"></div>
+        </div>
+      </div>
+      <div class="card-footer" style="justify-content: flex-end;">
+        <button type="button" class="btn btn-ghost" id="btn-cancel-settings">Đóng</button>
+        <button type="button" class="btn btn-primary" id="btn-save-settings">Lưu cài đặt</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ==================== MODAL XÁC NHẬN (XÓA / NHẬP JSON) ==================== -->
+  <div id="confirm-modal" class="modal-backdrop hidden" role="dialog" aria-modal="true">
+    <div class="modal-dialog" style="max-width: 420px;">
+      <div class="card-header">
+        <h3 class="card-title" id="confirm-title">Xác nhận</h3>
+      </div>
+      <div class="card-body">
+        <p id="confirm-message" style="margin: 0; font-size: 14px; color: var(--text-secondary);"></p>
+      </div>
+      <div class="card-footer" id="confirm-actions" style="justify-content: flex-end;"></div>
+    </div>
+  </div>
+
+  <!-- Input ẩn cho Import JSON -->
+  <input type="file" id="hidden-import-input" accept=".json" class="hidden" />
+
+  <!-- Toast thông báo -->
+  <div id="toast-container" class="toast-container"></div>
+
+  <!-- ==================== VANILLA JAVASCRIPT ==================== -->
+  <script>
+    (function () {
+      'use strict';
+
+      // =======================================================================
+      // 1. HẰNG SỐ & DỮ LIỆU MẪU (CÂY NHÓM ĐA CẤP + CƠ MẪU)
+      // =======================================================================
+      const STORAGE_KEYS = {
+        CATEGORIES: 'myology_categories_v2',
+        MUSCLES: 'myology_muscles_v2',
+        OLD_MUSCLES: 'myology_muscles_v1',
+        API_KEY: 'myology_gemini_api_key',
+        MODEL: 'myology_gemini_model',
+        THEME: 'myology_theme'
+      };
+
+      const FIELD_META = [
+        { key: 'origin', label: 'Nguyên ủy', cls: 'c-origin' },
+        { key: 'insertion', label: 'Bám tận', cls: 'c-insertion' },
+        { key: 'innervation', label: 'Thần kinh chi phối', cls: 'c-innervation' },
+        { key: 'action', label: 'Động tác', cls: 'c-action' }
+      ];
+
+      const DEFAULT_CATEGORIES = [
+        { id: 'cat-ct', name: 'Chi trên', parentId: null },
+        { id: 'cat-ct-vai', name: 'Vùng vai', parentId: 'cat-ct' },
+        { id: 'cat-ct-ctt', name: 'Vùng cánh tay trước', parentId: 'cat-ct' },
+        { id: 'cat-ct-cgtt', name: 'Vùng cẳng tay trước', parentId: 'cat-ct' },
+        { id: 'cat-ct-cgtt-nong', name: 'Lớp nông', parentId: 'cat-ct-cgtt' },
+        { id: 'cat-ct-cgtt-giua', name: 'Lớp giữa', parentId: 'cat-ct-cgtt' },
+        { id: 'cat-ct-cgtt-sau', name: 'Lớp sâu', parentId: 'cat-ct-cgtt' },
+        { id: 'cat-ct-cgts', name: 'Vùng cẳng tay sau', parentId: 'cat-ct' },
+        { id: 'cat-ct-cgts-nong', name: 'Lớp nông', parentId: 'cat-ct-cgts' },
+        { id: 'cat-ct-cgts-sau', name: 'Lớp sâu', parentId: 'cat-ct-cgts' },
+        { id: 'cat-cd', name: 'Chi dưới', parentId: null },
+        { id: 'cat-cd-dt', name: 'Vùng đùi trước', parentId: 'cat-cd' },
+        { id: 'cat-dmc', name: 'Đầu mặt cổ', parentId: null },
+        { id: 'cat-tm', name: 'Thân mình', parentId: null }
+      ];
+
+      const DEFAULT_MUSCLES = [
+        {
+          id: 'sample-1',
+          name: 'Cơ delta',
+          categoryId: 'cat-ct-vai',
+          origin: '1/3 ngoài bờ trước xương đòn, mỏm cùng vai và bờ dưới gai vai.',
+          insertion: 'Lồi củ delta ở mặt ngoài thân xương cánh tay.',
+          innervation: 'Thần kinh nách (C5 - C6).',
+          action: 'Dạng cánh tay (chủ yếu bó giữa); bó trước gấp và xoay trong; bó sau duỗi và xoay ngoài cánh tay.'
+        },
+        {
+          id: 'sample-2',
+          name: 'Cơ nhị đầu cánh tay',
+          categoryId: 'cat-ct-ctt',
+          origin: 'Đầu dài: củ trên ổ chảo xương vai; Đầu ngắn: mỏm quạ xương vai.',
+          insertion: 'Lồi củ xương quay và cân cơ nhị đầu vào mạc cẳng tay.',
+          innervation: 'Thần kinh cơ bì (C5 - C6).',
+          action: 'Gấp cẳng tay, ngửa cẳng tay (mạnh nhất khi cẳng tay đang gấp), hỗ trợ gấp cánh tay.'
+        },
+        {
+          id: 'sample-3',
+          name: 'Cơ sấp tròn',
+          categoryId: 'cat-ct-cgtt-nong',
+          origin: 'Đầu cánh tay: mỏm trên lồi cầu trong xương cánh tay; Đầu trụ: mỏm vẹt xương trụ.',
+          insertion: 'Giữa mặt ngoài thân xương quay.',
+          innervation: 'Thần kinh giữa (C6 - C7).',
+          action: 'Sấp cẳng tay và hỗ trợ gấp cẳng tay tại khớp khuỷu.'
+        },
+        {
+          id: 'sample-4',
+          name: 'Cơ gấp cổ tay quay',
+          categoryId: 'cat-ct-cgtt-nong',
+          origin: 'Mỏm trên lồi cầu trong xương cánh tay.',
+          insertion: 'Nền xương đốt bàn tay II (và một phần III).',
+          innervation: 'Thần kinh giữa (C6 - C7).',
+          action: 'Gấp cổ tay và dạng cổ tay (nghiêng quay).'
+        },
+        {
+          id: 'sample-5',
+          name: 'Cơ tứ đầu đùi',
+          categoryId: 'cat-cd-dt',
+          origin: 'Cơ thẳng đùi: gai chậu trước dưới; Các cơ rộng (ngoài, trong, giữa): thân xương đùi và đường ráp.',
+          insertion: 'Xương bánh chè và qua dây chằng bánh chè bám vào lồi củ xương chày.',
+          innervation: 'Thần kinh đùi (L2 - L4).',
+          action: 'Duỗi cẳng chân mạnh tại khớp gối; riêng cơ thẳng đùi giúp gấp đùi tại khớp hông.'
+        }
+      ];
+
+      const SAMPLE_SCAN_TEXT =
+        'Vùng cẳng tay trước - Lớp giữa:\n' +
+        '- Cơ gấp các ngón tay nông: Nguyên ủy gồm đầu cánh tay-trụ (mỏm trên lồi cầu trong xương cánh tay và mỏm vẹt xương trụ) và đầu quay (nửa trên bờ trước xương quay). Bám tận vào thân đốt giữa các ngón II đến V. Thần kinh giữa (C7-T1) chi phối. Động tác: gấp khớp liên đốt gần các ngón II-V và hỗ trợ gấp cổ tay.\n\n' +
+        'Vùng cẳng tay trước - Lớp sâu:\n' +
+        '- Cơ gấp ngón cái dài: Nguyên ủy ở mặt trước thân xương quay và màng gian cốt. Bám tận vào nền đốt xa ngón cái. Do nhánh gian cốt trước của thần kinh giữa (C8-T1) chi phối. Động tác: gấp đốt xa ngón cái.';
+
+      // =======================================================================
+      // 2. TRẠNG THÁI ỨNG DỤNG
+      // =======================================================================
+      const state = {
+        activeTab: 'scanner',
+        categories: [],
+        muscles: [],
+        expandedCatIds: new Set(['cat-ct', 'cat-ct-cgtt', 'cat-cd']),
+        selectedCategoryId: 'ALL', // 'ALL' | 'UNCAT' | categoryId
+        apiKey: '',
+        model: 'gemini-2.5-flash',
+        previewMuscles: [],
+        pendingSuggestedPath: null, // dùng khi AI trả về 1 cơ có đường dẫn nhóm mới
+        quickCatCallback: null,
+        searchQuery: '',
+        studyMode: 'list', // 'list' | 'flashcard'
+        fcStyle: 'flip',   // 'flip' | 'reveal'
+        fcList: [],
+        fcIndex: 0,
+        fcFlipped: false,
+        fcRevealed: { origin: false, insertion: false, innervation: false, action: false },
+        quiz: {
+          active: false,
+          type: 'mcq',
+          questions: [],
+          currentIndex: 0,
+          score: 0,
+          answered: false,
+          wrongItems: []
+        }
+      };
+
+      const $ = (id) => document.getElementById(id);
+
+      function escapeHtml(str) {
+        return String(str || '')
+          .replace(/&/g, '&amp;')
+          .replace(/</g, '&lt;')
+          .replace(/>/g, '&gt;')
+          .replace(/"/g, '&quot;')
+          .replace(/'/g, '&#039;');
+      }
+
+      function sleep(ms) {
+        return new Promise((resolve) => setTimeout(resolve, ms));
+      }
+
+      // =======================================================================
+      // 3. TIỆN ÍCH CÂY PHÂN NHÓM ĐA CẤP
+      // =======================================================================
+      function getCategoryById(id) {
+        return state.categories.find((c) => c.id === id) || null;
+      }
+
+      function getChildrenCategories(parentId) {
+        return state.categories.filter((c) => (c.parentId || null) === (parentId || null));
+      }
+
+      function getCategoryPathArray(catId) {
+        const path = [];
+        let curr = getCategoryById(catId);
+        const visited = new Set();
+        while (curr && !visited.has(curr.id)) {
+          visited.add(curr.id);
+          path.unshift(curr.name);
+          curr = curr.parentId ? getCategoryById(curr.parentId) : null;
+        }
+        return path;
+      }
+
+      function getCategoryBreadcrumb(catId) {
+        if (!catId) return 'Chưa phân nhóm';
+        const arr = getCategoryPathArray(catId);
+        return arr.length > 0 ? arr.join(' › ') : 'Chưa phân nhóm';
+      }
+
+      function getDescendantCategoryIds(catId) {
+        const ids = new Set([catId]);
+        const queue = [catId];
+        while (queue.length > 0) {
+          const current = queue.shift();
+          state.categories.forEach((c) => {
+            if (c.parentId === current && !ids.has(c.id)) {
+              ids.add(c.id);
+              queue.push(c.id);
+            }
+          });
+        }
+        return ids;
+      }
+
+      function countMusclesInSubtree(catId) {
+        const ids = getDescendantCategoryIds(catId);
+        return state.muscles.filter((m) => m.categoryId && ids.has(m.categoryId)).length;
+      }
+
+      // Trả về danh sách phẳng theo thứ tự cây: [{ id, name, depth, pathStr }]
+      function getFlattenedCategories(excludeSubtreeOfId) {
+        const excluded = excludeSubtreeOfId ? getDescendantCategoryIds(excludeSubtreeOfId) : new Set();
+        const result = [];
+        function walk(parentId, depth) {
+          const children = getChildrenCategories(parentId);
+          children.forEach((c) => {
+            if (excluded.has(c.id)) return;
+            result.push({
+              id: c.id,
+              name: c.name,
+              depth,
+              pathStr: getCategoryBreadcrumb(c.id)
+            });
+            walk(c.id, depth + 1);
+          });
+        }
+        walk(null, 0);
+        return result;
+      }
+
+      // Tìm categoryId khớp chính xác với mảng đường dẫn (không phân biệt hoa thường)
+      function findCategoryIdByPath(pathArr) {
+        if (!Array.isArray(pathArr) || pathArr.length === 0) return null;
+        let parentId = null;
+        for (let i = 0; i < pathArr.length; i++) {
+          const seg = String(pathArr[i] || '').trim().toLowerCase();
+          if (!seg) continue;
+          const match = state.categories.find(
+            (c) => (c.parentId || null) === parentId && c.name.trim().toLowerCase() === seg
+          );
+          if (!match) return null;
+          parentId = match.id;
+        }
+        return parentId;
+      }
+
+      // Tìm hoặc tự động tạo toàn bộ chuỗi nhóm theo mảng đường dẫn
+      function ensureCategoryPath(pathArr) {
+        if (!Array.isArray(pathArr) || pathArr.length === 0) return null;
+        let parentId = null;
+        let createdAny = false;
+        for (let i = 0; i < pathArr.length; i++) {
+          const rawName = String(pathArr[i] || '').trim();
+          if (!rawName) continue;
+          const lower = rawName.toLowerCase();
+          let match = state.categories.find(
+            (c) => (c.parentId || null) === parentId && c.name.trim().toLowerCase() === lower
+          );
+          if (!match) {
+            match = {
+              id: 'cat-' + Date.now() + '-' + Math.random().toString(36).slice(2, 6),
+              name: rawName,
+              parentId: parentId
+            };
+            state.categories.push(match);
+            createdAny = true;
+          }
+          if (parentId) state.expandedCatIds.add(parentId);
+          parentId = match.id;
+        }
+        if (createdAny) {
+          saveData();
+          refreshAllCategorySelects();
+        }
+        return parentId;
+      }
+
+      function populateCategorySelect(selectEl, options) {
+        const opts = options || {};
+        const flat = getFlattenedCategories(opts.excludeId);
+        let html = '';
+        if (opts.includeAll) {
+          html += '<option value="ALL">Tất cả các cơ (' + state.muscles.length + ' cơ)</option>';
+        }
+        if (opts.includeRootNone) {
+          html += '<option value="">— Nhóm gốc (Cấp cao nhất) —</option>';
+        }
+        if (opts.includeUncat) {
+          html += '<option value="">— Chưa phân nhóm —</option>';
+        }
+        flat.forEach((item) => {
+          const countSuffix = opts.showCount ? ' (' + countMusclesInSubtree(item.id) + ' cơ)' : '';
+          html += '<option value="' + escapeHtml(item.id) + '">' + escapeHtml(item.pathStr + countSuffix) + '</option>';
+        });
+        const prev = selectEl.value;
+        selectEl.innerHTML = html;
+        if (opts.selectedValue !== undefined) {
+          selectEl.value = opts.selectedValue || '';
+        } else if (prev && Array.from(selectEl.options).some((o) => o.value === prev)) {
+          selectEl.value = prev;
+        }
+      }
+
+      function refreshAllCategorySelects() {
+        populateCategorySelect($('input-category'), { includeUncat: true });
+        populateCategorySelect($('quiz-category'), { includeAll: true, showCount: true });
+      }
+
+      // =======================================================================
+      // 4. TOAST & MODAL XÁC NHẬN
+      // =======================================================================
+      function showToast(message, type) {
+        const container = $('toast-container');
+        const toast = document.createElement('div');
+        toast.className = 'toast toast-' + (type || 'success');
+        toast.textContent = message;
+        container.appendChild(toast);
+        setTimeout(() => toast.remove(), 3200);
+      }
+
+      function showConfirmModal(title, message, buttons) {
+        $('confirm-title').textContent = title;
+        $('confirm-message').textContent = message;
+        const actions = $('confirm-actions');
+        actions.innerHTML = '';
+        buttons.forEach((cfg) => {
+          const btn = document.createElement('button');
+          btn.type = 'button';
+          btn.className = cfg.className || 'btn btn-secondary btn-sm';
+          btn.textContent = cfg.label;
+          btn.addEventListener('click', () => {
+            $('confirm-modal').classList.add('hidden');
+            if (typeof cfg.onClick === 'function') cfg.onClick();
+          });
+          actions.appendChild(btn);
+        });
+        $('confirm-modal').classList.remove('hidden');
+      }
+
+      // =======================================================================
+      // 5. DARK / LIGHT MODE
+      // =======================================================================
+      function applyTheme(isDark) {
+        document.documentElement.classList.toggle('dark', isDark);
+        $('theme-icon').textContent = isDark ? '☀️' : '🌙';
+      }
+
+      function initTheme() {
+        const saved = localStorage.getItem(STORAGE_KEYS.THEME);
+        const isDark = saved === 'dark' || (!saved && window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches);
+        applyTheme(isDark);
+      }
+
+      function toggleTheme() {
+        const nextDark = !document.documentElement.classList.contains('dark');
+        applyTheme(nextDark);
+        localStorage.setItem(STORAGE_KEYS.THEME, nextDark ? 'dark' : 'light');
+      }
+
+      // =======================================================================
+      // 6. LƯU TRỮ & CHUYỂN ĐỔI DỮ LIỆU TỪ BẢN CŨ (LOCALSTORAGE)
+      // =======================================================================
+      function loadData() {
+        let loadedCats = null;
+        let loadedMuscles = null;
+
+        try {
+          const rawCats = localStorage.getItem(STORAGE_KEYS.CATEGORIES);
+          if (rawCats) {
+            const parsed = JSON.parse(rawCats);
+            if (Array.isArray(parsed) && parsed.length > 0) loadedCats = parsed;
+          }
+          const rawMuscles = localStorage.getItem(STORAGE_KEYS.MUSCLES);
+          if (rawMuscles) {
+            const parsed = JSON.parse(rawMuscles);
+            if (Array.isArray(parsed)) loadedMuscles = parsed;
+          }
+        } catch (_) {}
+
+        if (loadedCats && loadedMuscles) {
+          state.categories = loadedCats;
+          state.muscles = loadedMuscles;
+          updateCountBadges();
+          return;
+        }
+
+        // Khởi tạo cây nhóm mặc định
+        state.categories = DEFAULT_CATEGORIES.map((c) => Object.assign({}, c));
+
+        // Kiểm tra nếu người dùng có dữ liệu bản cũ (v1) thì tự động chuyển đổi sang categoryId
+        try {
+          const oldRaw = localStorage.getItem(STORAGE_KEYS.OLD_MUSCLES);
+          if (oldRaw) {
+            const oldArr = JSON.parse(oldRaw);
+            if (Array.isArray(oldArr) && oldArr.length > 0) {
+              state.muscles = oldArr.map((m) => {
+                const regionCatId = m.region ? ensureCategoryPath([m.region]) : null;
+                return {
+                  id: m.id || ('m-' + Date.now() + '-' + Math.random().toString(36).slice(2, 6)),
+                  name: m.name || '',
+                  categoryId: regionCatId,
+                  origin: m.origin || '',
+                  insertion: m.insertion || '',
+                  innervation: m.innervation || '',
+                  action: m.action || ''
+                };
+              });
+              saveData();
+              return;
+            }
+          }
+        } catch (_) {}
+
+        state.muscles = DEFAULT_MUSCLES.map((m) => Object.assign({}, m));
+        saveData();
+      }
+
+      function saveData() {
+        try {
+          localStorage.setItem(STORAGE_KEYS.CATEGORIES, JSON.stringify(state.categories));
+          localStorage.setItem(STORAGE_KEYS.MUSCLES, JSON.stringify(state.muscles));
+        } catch (_) {}
+        updateCountBadges();
+      }
+
+      function updateCountBadges() {
+        const count = String(state.muscles.length);
+        $('badge-count-desktop').textContent = count;
+        $('badge-count-mobile').textContent = count;
+      }
+
+      // =======================================================================
+      // 7. MODAL THÊM / SỬA / XÓA NHÓM PHÂN CẤP
+      // =======================================================================
+      function openCategoryModal(mode, options) {
+        const opts = options || {};
+        state.quickCatCallback = typeof opts.onCreated === 'function' ? opts.onCreated : null;
+
+        if (mode === 'edit' && opts.catId) {
+          const cat = getCategoryById(opts.catId);
+          if (!cat) return;
+          $('cat-modal-title').textContent = '✏️ Đổi tên / Di chuyển nhóm';
+          $('cat-modal-id').value = cat.id;
+          $('cat-modal-name').value = cat.name;
+          populateCategorySelect($('cat-modal-parent'), {
+            includeRootNone: true,
+            excludeId: cat.id,
+            selectedValue: cat.parentId || ''
+          });
+        } else {
+          $('cat-modal-title').textContent = opts.parentId ? '➕ Thêm nhóm con' : '🗂 Thêm nhóm mới';
+          $('cat-modal-id').value = '';
+          $('cat-modal-name').value = '';
+          populateCategorySelect($('cat-modal-parent'), {
+            includeRootNone: true,
+            selectedValue: opts.parentId || ''
+          });
+        }
+        $('category-modal').classList.remove('hidden');
+        setTimeout(() => $('cat-modal-name').focus(), 40);
+      }
+
+      function closeCategoryModal() {
+        $('category-modal').classList.add('hidden');
+        state.quickCatCallback = null;
+      }
+
+      function handleCategoryFormSubmit(e) {
+        e.preventDefault();
+        const id = $('cat-modal-id').value;
+        const name = $('cat-modal-name').value.trim();
+        const parentId = $('cat-modal-parent').value || null;
+        if (!name) return;
+
+        if (id) {
+          const cat = getCategoryById(id);
+          if (cat) {
+            cat.name = name;
+            cat.parentId = parentId;
+            if (parentId) state.expandedCatIds.add(parentId);
+            saveData();
+            refreshAllCategorySelects();
+            if (state.activeTab === 'study') renderStudyTab();
+            showToast('Đã cập nhật nhóm "' + name + '"');
+          }
+        } else {
+          const newCat = {
+            id: 'cat-' + Date.now() + '-' + Math.random().toString(36).slice(2, 6),
+            name,
+            parentId
+          };
+          state.categories.push(newCat);
+          if (parentId) state.expandedCatIds.add(parentId);
+          saveData();
+          refreshAllCategorySelects();
+          if (state.activeTab === 'study') renderStudyTab();
+          if (state.quickCatCallback) state.quickCatCallback(newCat.id);
+          showToast('Đã tạo nhóm "' + name + '"!');
+        }
+        closeCategoryModal();
+      }
+
+      function confirmDeleteCategory(catId) {
+        const cat = getCategoryById(catId);
+        if (!cat) return;
+        const parentName = cat.parentId ? getCategoryBreadcrumb(cat.parentId) : 'Chưa phân nhóm';
+
+        showConfirmModal(
+          'Xóa nhóm "' + cat.name + '"?',
+          'Các cơ và nhóm con bên trong sẽ được chuyển lên "' + parentName + '" để không làm mất dữ liệu cơ của bạn.',
+          [
+            { label: 'Hủy', className: 'btn btn-ghost btn-sm' },
+            {
+              label: 'Xóa nhóm',
+              className: 'btn btn-danger btn-sm',
+              onClick: () => {
+                const newParentId = cat.parentId || null;
+                state.categories.forEach((c) => {
+                  if (c.parentId === catId) c.parentId = newParentId;
+                });
+                state.muscles.forEach((m) => {
+                  if (m.categoryId === catId) m.categoryId = newParentId;
+                });
+                state.categories = state.categories.filter((c) => c.id !== catId);
+                if (state.selectedCategoryId === catId) {
+                  state.selectedCategoryId = newParentId || 'ALL';
+                }
+                saveData();
+                refreshAllCategorySelects();
+                renderStudyTab();
+                showToast('Đã xóa nhóm "' + cat.name + '" và bảo toàn toàn bộ cơ.', 'info');
+              }
+            }
+          ]
+        );
+      }
+
+      // =======================================================================
+      // 8. CÀI ĐẶT API & TẢI DANH SÁCH MODEL
+      // =======================================================================
+      function loadSettings() {
+        state.apiKey = localStorage.getItem(STORAGE_KEYS.API_KEY) || '';
+        state.model = localStorage.getItem(STORAGE_KEYS.MODEL) || 'gemini-2.5-flash';
+        updateApiStatusUI();
+      }
+
+      function updateApiStatusUI() {
+        const hasKey = Boolean(state.apiKey && state.apiKey.trim());
+        $('api-status-dot').classList.toggle('ready', hasKey);
+        $('api-reminder-banner').classList.toggle('hidden', hasKey);
+        $('current-model-label').textContent = state.model;
+      }
+
+      function openSettingsModal() {
+        $('modal-api-key').value = state.apiKey;
+        $('modal-api-key').type = 'password';
+        $('btn-toggle-key-vis').textContent = 'Hiện';
+        $('modal-models-status').classList.add('hidden');
+
+        const select = $('modal-model-select');
+        const customInput = $('modal-model-custom');
+        const hasOption = Array.from(select.options).some((o) => o.value === state.model && o.value !== 'custom');
+
+        if (hasOption) {
+          select.value = state.model;
+          customInput.classList.add('hidden');
+        } else {
+          select.value = 'custom';
+          customInput.value = state.model;
+          customInput.classList.remove('hidden');
+        }
+        $('settings-modal').classList.remove('hidden');
+      }
+
+      function closeSettingsModal() {
+        $('settings-modal').classList.add('hidden');
+      }
+
+      function saveSettings() {
+        const key = $('modal-api-key').value.trim();
+        const selectVal = $('modal-model-select').value;
+        const customVal = $('modal-model-custom').value.trim();
+        const finalModel = selectVal === 'custom' ? (customVal || 'gemini-2.5-flash') : selectVal;
+
+        state.apiKey = key;
+        state.model = finalModel;
+        localStorage.setItem(STORAGE_KEYS.API_KEY, key);
+        localStorage.setItem(STORAGE_KEYS.MODEL, finalModel);
+        updateApiStatusUI();
+        closeSettingsModal();
+        showToast('Đã lưu cài đặt Gemini API!');
+      }
+
+      async function fetchAvailableModels(apiKey) {
+        const url = 'https://generativelanguage.googleapis.com/v1beta/models?key=' + encodeURIComponent(apiKey);
+        const res = await fetch(url);
+        let data = null;
+        try { data = await res.json(); } catch (_) {}
+        if (!res.ok) {
+          const msg = (data && data.error && data.error.message) ? data.error.message : 'Kiểm tra lại API Key';
+          throw new Error('Không thể tải danh sách model (Mã ' + res.status + '): ' + msg);
+        }
+
+        const rawModels = Array.isArray(data && data.models) ? data.models : [];
+        const valid = rawModels
+          .filter((m) => Array.isArray(m.supportedGenerationMethods) && m.supportedGenerationMethods.includes('generateContent'))
+          .map((m) => ({ id: String(m.name || '').replace(/^models\//, '') }))
+          .filter((m) => m.id.toLowerCase().includes('gemini'));
+
+        const scoreModel = (id) => {
+          const s = id.toLowerCase();
+          let score = 0;
+          if (/(tts|image|audio|embedding|vision|robotics)/.test(s)) score -= 100;
+          if (s.includes('flash')) score += 50;
+          if (s.includes('2.5')) score += 30;
+          else if (s.includes('2.0')) score += 20;
+          else if (s.includes('1.5')) score += 10;
+          if (s.includes('lite')) score -= 3;
+          if (s.includes('exp') || s.includes('preview')) score -= 4;
+          return score;
+        };
+
+        valid.sort((a, b) => scoreModel(b.id) - scoreModel(a.id));
+        return valid;
+      }
+
+      async function handleFetchModelsClick() {
+        const key = $('modal-api-key').value.trim();
+        const statusEl = $('modal-models-status');
+        const btn = $('btn-fetch-models');
+
+        if (!key) {
+          statusEl.textContent = 'Vui lòng dán Gemini API Key trước khi kiểm tra.';
+          statusEl.className = 'alert alert-danger';
+          return;
+        }
+
+        btn.disabled = true;
+        statusEl.textContent = 'Đang tải danh sách model từ Google API...';
+        statusEl.className = 'alert alert-warning';
+
+        try {
+          const models = await fetchAvailableModels(key);
+          if (models.length === 0) {
+            throw new Error('Không tìm thấy model Gemini hỗ trợ generateContent cho Key này.');
+          }
+          const select = $('modal-model-select');
+          select.innerHTML =
+            models.map((m, i) => '<option value="' + escapeHtml(m.id) + '">' + escapeHtml(m.id) + (i === 0 ? ' (Đề xuất)' : '') + '</option>').join('') +
+            '<option value="custom">Nhập tên model thủ công...</option>';
+          select.value = models[0].id;
+          $('modal-model-custom').classList.add('hidden');
+
+          statusEl.textContent = 'Tìm thấy ' + models.length + ' model khả dụng! Đã chọn "' + models[0].id + '". Hãy bấm "Lưu cài đặt".';
+          statusEl.className = 'alert alert-success';
+        } catch (err) {
+          statusEl.textContent = err.message || 'Lỗi khi tải danh sách model.';
+          statusEl.className = 'alert alert-danger';
+        } finally {
+          btn.disabled = false;
+        }
+      }
+
+      // =======================================================================
+      // 9. CHUYỂN TAB
+      // =======================================================================
+      function switchTab(tabName) {
+        state.activeTab = tabName;
+        ['scanner', 'study', 'quiz'].forEach((t) => {
+          $('tab-' + t).classList.toggle('hidden', t !== tabName);
+        });
+        document.querySelectorAll('.nav-tab-btn').forEach((btn) => {
+          btn.classList.toggle('active', btn.dataset.tab === tabName);
+        });
+        if (tabName === 'study') {
+          renderStudyTab();
+        } else if (tabName === 'quiz') {
+          populateCategorySelect($('quiz-category'), { includeAll: true, showCount: true });
+        }
+      }
+
+      // =======================================================================
+      // 10. TAB 1: QUÉT GEMINI AI (HỖ TRỢ CATEGORY PATH + AUTO RETRY 404/503/429)
+      // =======================================================================
+      function showAiError(msg) {
+        $('ai-error-msg').textContent = msg;
+        $('ai-error-box').classList.remove('hidden');
+      }
+
+      function hideAiError() {
+        $('ai-error-box').classList.add('hidden');
+      }
+
+      function setScanLoading(isLoading, label) {
+        $('btn-scan-ai').disabled = isLoading;
+        $('scan-spinner').classList.toggle('hidden', !isLoading);
+        $('scan-btn-text').textContent = isLoading ? (label || 'Đang quét...') : 'Quét bằng Gemini AI';
+      }
+
+      async function callGeminiGenerate(modelName, prompt, useJsonMime) {
+        const endpoint =
+          'https://generativelanguage.googleapis.com/v1beta/models/' +
+          encodeURIComponent(modelName) +
+          ':generateContent?key=' +
+          encodeURIComponent(state.apiKey);
+
+        const generationConfig = { temperature: 0.1 };
+        if (useJsonMime) generationConfig.responseMimeType = 'application/json';
+
+        const res = await fetch(endpoint, {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({
+            contents: [{ parts: [{ text: prompt }] }],
+            generationConfig
+          })
+        });
+
+        let data = null;
+        try { data = await res.json(); } catch (_) {}
+        return { ok: res.ok, status: res.status, data };
+      }
+
+      async function scanWithGemini() {
+        hideAiError();
+        const text = $('ai-input-text').value.trim();
+        if (!text) {
+          showAiError('Vui lòng dán đoạn văn bản giải phẫu trước khi quét.');
+          return;
+        }
+        if (!state.apiKey) {
+          showAiError('Bạn chưa nhập Gemini API Key. Hãy bấm "Cài đặt API" ở góc trên.');
+          openSettingsModal();
+          return;
+        }
+
+        setScanLoading(true, 'Đang quét bằng Gemini AI...');
+        closeMultiPreview();
+
+        const existingPaths = getFlattenedCategories().map((c) => c.pathStr);
+        const prompt =
+          'Bạn là chuyên gia giải phẫu học y khoa tiếng Việt. Hãy đọc đoạn văn bản sau và trích xuất TẤT CẢ các cơ được đề cập thành một mảng JSON (JSON array).\n' +
+          'Danh sách các đường dẫn phân nhóm giải phẫu hiện có trong hệ thống:\n' +
+          existingPaths.map((p) => '- ' + p).join('\n') + '\n\n' +
+          'Mỗi phần tử trong mảng JSON là một object gồm đúng 6 trường:\n' +
+          '- "name": Tên cơ tiếng Việt chuẩn giải phẫu\n' +
+          '- "categoryPath": Mảng chuỗi phân cấp từ vùng lớn đến nhóm nhỏ (VD: ["Chi trên", "Vùng cẳng tay trước", "Lớp nông"]). Ưu tiên khớp chính xác với các đường dẫn hiện có ở trên; nếu văn bản nêu nhóm con chưa có, hãy tạo mảng phân cấp hợp lý.\n' +
+          '- "origin": Nguyên ủy (nếu không ghi rõ thì ghi "Chưa rõ trong văn bản")\n' +
+          '- "insertion": Bám tận (nếu không ghi rõ thì ghi "Chưa rõ trong văn bản")\n' +
+          '- "innervation": Thần kinh chi phối (nếu không ghi rõ thì ghi "Chưa rõ trong văn bản")\n' +
+          '- "action": Động tác (nếu không ghi rõ thì ghi "Chưa rõ trong văn bản")\n' +
+          'Nếu đoạn văn không có thông tin cơ nào, trả về []. CHỈ trả về JSON hợp lệ.\n\n' +
+          'Văn bản:\n"""\n' + text + '\n"""';
+
+        try {
+          let activeModel = state.model;
+          let result = await callGeminiGenerate(activeModel, prompt, true);
+
+          // Tự động thử lại / chuyển model dự phòng khi gặp 404, 503 (quá tải) hoặc 429
+          if (!result.ok && (result.status === 404 || result.status === 503 || result.status === 429)) {
+            const reason = result.status === 404 ? 'không tồn tại (404)' : (result.status === 503 ? 'đang quá tải (503)' : 'hết hạn mức (429)');
+            setScanLoading(true, 'Model "' + activeModel + '" ' + reason + ', đang dò model dự phòng...');
+
+            let fallbackModels = [];
+            try {
+              const allModels = await fetchAvailableModels(state.apiKey);
+              fallbackModels = allModels.map((m) => m.id).filter((id) => id !== activeModel);
+            } catch (_) {}
+
+            // Nếu đang bị 503 tạm thời, thử lại chính model đó 1 lần sau 1.5s nếu không có fallback
+            if (fallbackModels.length === 0 && result.status === 503) {
+              await sleep(1500);
+              setScanLoading(true, 'Đang thử lại "' + activeModel + '"...');
+              result = await callGeminiGenerate(activeModel, prompt, true);
+            } else {
+              for (let i = 0; i < Math.min(fallbackModels.length, 3); i++) {
+                const candidate = fallbackModels[i];
+                setScanLoading(true, 'Đang chuyển sang "' + candidate + '"...');
+                const retryRes = await callGeminiGenerate(candidate, prompt, true);
+                if (retryRes.ok || (retryRes.status !== 404 && retryRes.status !== 503 && retryRes.status !== 429)) {
+                  activeModel = candidate;
+                  result = retryRes;
+                  if (retryRes.ok) {
+                    state.model = activeModel;
+                    localStorage.setItem(STORAGE_KEYS.MODEL, activeModel);
+                    updateApiStatusUI();
+                  }
+                  break;
+                }
+              }
+            }
+          }
+
+          // Fallback nếu model không hỗ trợ responseMimeType
+          if (!result.ok && result.status === 400) {
+            const errText = String((result.data && result.data.error && result.data.error.message) || '').toLowerCase();
+            if (errText.includes('mime') || errText.includes('json')) {
+              setScanLoading(true, 'Đang thử lại chế độ văn bản chuẩn...');
+              result = await callGeminiGenerate(activeModel, prompt, false);
+            }
+          }
+
+          if (!result.ok) {
+            const detail = (result.data && result.data.error && result.data.error.message) || 'Không xác định';
+            if (result.status === 400 || result.status === 403) {
+              throw new Error('API Key không hợp lệ hoặc bị từ chối (Mã ' + result.status + '): ' + detail);
+            } else if (result.status === 503) {
+              throw new Error('Các máy chủ Gemini đang quá tải tạm thời (Mã 503). Vui lòng thử lại sau 15-30 giây.');
+            } else if (result.status === 429) {
+              throw new Error('Đã hết hạn mức lượt gọi miễn phí (Mã 429): ' + detail);
+            }
+            throw new Error('Lỗi từ Gemini API (Mã ' + result.status + '): ' + detail);
+          }
+
+          const rawText = result.data && result.data.candidates && result.data.candidates[0] &&
+            result.data.candidates[0].content && result.data.candidates[0].content.parts &&
+            result.data.candidates[0].content.parts[0] && result.data.candidates[0].content.parts[0].text;
+
+          if (!rawText) {
+            throw new Error('Gemini không trả về nội dung nào. Vui lòng thử lại.');
+          }
+
+          const cleaned = rawText.replace(/^```(?:json)?\s*/i, '').replace(/\s*```$/i, '').trim();
+          let parsed;
+          try {
+            parsed = JSON.parse(cleaned);
+          } catch (_) {
+            const match = cleaned.match(/\[[\s\S]*\]/);
+            if (match) {
+              parsed = JSON.parse(match[0]);
+            } else {
+              throw new Error('Phản hồi từ AI không phải JSON hợp lệ. Vui lòng thử lại.');
+            }
+          }
+
+          const list = Array.isArray(parsed) ? parsed : (parsed && typeof parsed === 'object' && parsed.name ? [parsed] : []);
+          if (list.length === 0) {
+            showAiError('Không phát hiện thông tin cơ nào trong đoạn văn bản bạn dán.');
+            return;
+          }
+
+          const normalized = list.map((m, idx) => {
+            let pathArr = [];
+            if (Array.isArray(m.categoryPath) && m.categoryPath.length > 0) {
+              pathArr = m.categoryPath.map((s) => String(s || '').trim()).filter(Boolean);
+            } else if (typeof m.region === 'string' && m.region.trim()) {
+              pathArr = [m.region.trim()];
+            }
+            const existingCatId = findCategoryIdByPath(pathArr);
+            return {
+              tempId: 'prev-' + idx,
+              selected: true,
+              name: String(m.name || '').trim(),
+              categoryPath: pathArr,
+              categoryId: existingCatId, // null nếu đường dẫn chưa có sẵn
+              origin: String(m.origin || '').trim(),
+              insertion: String(m.insertion || '').trim(),
+              innervation: String(m.innervation || '').trim(),
+              action: String(m.action || '').trim()
+            };
+          });
+
+          if (normalized.length === 1) {
+            const item = normalized[0];
+            fillFormWithMuscle(item, false);
+            if (!item.categoryId && item.categoryPath.length > 0) {
+              state.pendingSuggestedPath = item.categoryPath;
+              $('ai-suggested-path-text').textContent = item.categoryPath.join(' › ');
+              $('ai-suggested-path-bar').classList.remove('hidden');
+            } else {
+              state.pendingSuggestedPath = null;
+              $('ai-suggested-path-bar').classList.add('hidden');
+            }
+            const card = $('manual-form-card');
+            card.scrollIntoView({ behavior: 'smooth', block: 'center' });
+            card.classList.remove('highlight-ring');
+            void card.offsetWidth;
+            card.classList.add('highlight-ring');
+            showToast('AI (' + activeModel + ') đã tự động điền 1 cơ vào form!');
+          } else {
+            state.previewMuscles = normalized;
+            renderMultiPreview();
+            showToast('AI (' + activeModel + ') đã trích xuất ' + normalized.length + ' cơ!');
+          }
+        } catch (err) {
+          if (err.name === 'TypeError' && String(err.message).toLowerCase().includes('fetch')) {
+            showAiError('Lỗi kết nối mạng. Vui lòng kiểm tra Internet của bạn.');
+          } else {
+            showAiError(err.message || 'Đã xảy ra lỗi không xác định khi gọi Gemini AI.');
+          }
+        } finally {
+          setScanLoading(false);
+        }
+      }
+
+      function renderMultiPreview() {
+        const container = $('ai-multi-preview');
+        const listEl = $('ai-multi-list');
+        const flatCats = getFlattenedCategories();
+        $('ai-multi-count').textContent = String(state.previewMuscles.length);
+
+        listEl.innerHTML = state.previewMuscles.map((m, idx) => {
+          const pathLabel = m.categoryPath.length > 0 ? m.categoryPath.join(' › ') : 'Chưa rõ nhóm';
+          const isNewPath = !m.categoryId && m.categoryPath.length > 0;
+          const catOptions =
+            (isNewPath ? '<option value="__AUTO__">✨ Tự tạo mới: ' + escapeHtml(pathLabel) + '</option>' : '') +
+            '<option value="">— Chưa phân nhóm —</option>' +
+            flatCats.map((c) => '<option value="' + escapeHtml(c.id) + '" ' + (m.categoryId === c.id ? 'selected' : '') + '>' + escapeHtml(c.pathStr) + '</option>').join('');
+
+          return (
+            '<div class="preview-item ' + (m.selected ? 'selected' : '') + '" data-preview-idx="' + idx + '">' +
+              '<div class="preview-item-head" data-preview-toggle="' + idx + '">' +
+                '<input type="checkbox" data-preview-check="' + idx + '" ' + (m.selected ? 'checked' : '') + ' />' +
+                '<div style="flex: 1; min-width: 0;">' +
+                  '<div style="font-weight: 700; font-size: 15px;">' + escapeHtml(m.name) + '</div>' +
+                  '<span class="badge-breadcrumb ' + (isNewPath ? 'badge-new-cat' : '') + '" style="margin-top: 4px;">' +
+                    (isNewPath ? '✨ Nhóm mới: ' : '') + escapeHtml(m.categoryId ? getCategoryBreadcrumb(m.categoryId) : pathLabel) +
+                  '</span>' +
+                '</div>' +
+              '</div>' +
+              '<div style="margin-bottom: 8px;">' +
+                '<select class="form-control" style="padding: 6px 8px; font-size: 12.5px;" data-preview-cat="' + idx + '">' + catOptions + '</select>' +
+              '</div>' +
+              '<div class="field-list">' +
+                '<div><strong class="c-origin">Nguyên ủy:</strong> ' + escapeHtml(m.origin) + '</div>' +
+                '<div><strong class="c-insertion">Bám tận:</strong> ' + escapeHtml(m.insertion) + '</div>' +
+                '<div><strong class="c-innervation">Thần kinh:</strong> ' + escapeHtml(m.innervation) + '</div>' +
+                '<div><strong class="c-action">Động tác:</strong> ' + escapeHtml(m.action) + '</div>' +
+              '</div>' +
+            '</div>'
+          );
+        }).join('');
+
+        const selectedCount = state.previewMuscles.filter((m) => m.selected).length;
+        $('ai-selected-summary').textContent = 'Đã chọn ' + selectedCount + ' / ' + state.previewMuscles.length + ' cơ';
+        container.classList.remove('hidden');
+      }
+
+      function closeMultiPreview() {
+        state.previewMuscles = [];
+        $('ai-multi-preview').classList.add('hidden');
+      }
+
+      function saveSelectedPreviewMuscles() {
+        const chosen = state.previewMuscles.filter((m) => m.selected);
+        if (chosen.length === 0) {
+          showToast('Vui lòng tích chọn ít nhất 1 cơ để lưu.', 'error');
+          return;
+        }
+        chosen.forEach((m, i) => {
+          let finalCatId = m.categoryId;
+          if (!finalCatId && m.categoryPath && m.categoryPath.length > 0 && m.useAutoPath !== false) {
+            finalCatId = ensureCategoryPath(m.categoryPath);
+          }
+          state.muscles.unshift({
+            id: 'm-' + Date.now() + '-' + i + '-' + Math.random().toString(36).slice(2, 6),
+            name: m.name,
+            categoryId: finalCatId || null,
+            origin: m.origin,
+            insertion: m.insertion,
+            innervation: m.innervation,
+            action: m.action
+          });
+        });
+        saveData();
+        refreshAllCategorySelects();
+        closeMultiPreview();
+        showToast('Đã lưu thành công ' + chosen.length + ' cơ vào bộ thẻ!');
+      }
+
+      function fillFormWithMuscle(m, isEdit) {
+        $('edit-muscle-id').value = isEdit ? m.id : '';
+        $('input-name').value = m.name || '';
+        populateCategorySelect($('input-category'), { includeUncat: true, selectedValue: m.categoryId || '' });
+        $('input-origin').value = m.origin || '';
+        $('input-insertion').value = m.insertion || '';
+        $('input-innervation').value = m.innervation || '';
+        $('input-action').value = m.action || '';
+        $('ai-suggested-path-bar').classList.add('hidden');
+
+        if (isEdit) {
+          $('form-title').textContent = '✏️ Đang chỉnh sửa: ' + m.name;
+          $('form-subtitle').textContent = 'Cập nhật thông tin và bấm Lưu thay đổi';
+          $('btn-save-muscle').textContent = 'Lưu thay đổi';
+          $('btn-cancel-edit').classList.remove('hidden');
+        } else {
+          $('form-title').textContent = '✨ Đã điền tự động từ AI — Kiểm tra trước khi lưu';
+          $('form-subtitle').textContent = 'Bạn có thể chỉnh sửa lại nếu cần rồi bấm Lưu';
+          $('btn-save-muscle').textContent = 'Lưu cơ vào bộ thẻ';
+          $('btn-cancel-edit').classList.add('hidden');
+        }
+      }
+
+      function resetForm() {
+        $('muscle-form').reset();
+        $('edit-muscle-id').value = '';
+        state.pendingSuggestedPath = null;
+        $('ai-suggested-path-bar').classList.add('hidden');
+        $('form-title').textContent = '✏️ Nhập / Chỉnh sửa thủ công';
+        $('form-subtitle').textContent = 'Điền thông tin chi tiết của cơ và chọn nhóm phân cấp';
+        $('btn-save-muscle').textContent = 'Lưu cơ vào bộ thẻ';
+        $('btn-cancel-edit').classList.add('hidden');
+      }
+
+      function handleFormSubmit(e) {
+        e.preventDefault();
+        const editId = $('edit-muscle-id').value;
+        const data = {
+          id: editId || ('m-' + Date.now() + '-' + Math.random().toString(36).slice(2, 7)),
+          name: $('input-name').value.trim(),
+          categoryId: $('input-category').value || null,
+          origin: $('input-origin').value.trim(),
+          insertion: $('input-insertion').value.trim(),
+          innervation: $('input-innervation').value.trim(),
+          action: $('input-action').value.trim()
+        };
+
+        if (!data.name) return;
+
+        if (editId) {
+          const idx = state.muscles.findIndex((m) => m.id === editId);
+          if (idx !== -1) state.muscles[idx] = data;
+          showToast('Đã cập nhật "' + data.name + '"');
+        } else {
+          state.muscles.unshift(data);
+          showToast('Đã thêm "' + data.name + '" vào bộ thẻ!');
+        }
+        saveData();
+        resetForm();
+      }
+
+      // =======================================================================
+      // 11. TAB 2: CÂY PHÂN NHÓM, DANH SÁCH, EXPORT/IMPORT & FLASHCARD
+      // =======================================================================
+      function renderCategoryTree() {
+        const container = $('category-tree-list');
+        let html = '';
+
+        // Mục "Tất cả cơ"
+        html +=
+          '<div class="tree-row ' + (state.selectedCategoryId === 'ALL' ? 'active' : '') + '" data-select-cat="ALL">' +
+            '<div class="tree-row-left">' +
+              '<span class="tree-toggle-spacer"></span>' +
+              '<span class="tree-name">📋 Tất cả cơ</span>' +
+            '</div>' +
+            '<span class="tree-count">' + state.muscles.length + '</span>' +
+          '</div>';
+
+        // Đệ quy vẽ các nhánh cây
+        function renderBranch(parentId, depth) {
+          const children = getChildrenCategories(parentId);
+          children.forEach((cat) => {
+            const subChildren = getChildrenCategories(cat.id);
+            const hasChildren = subChildren.length > 0;
+            const isExpanded = state.expandedCatIds.has(cat.id);
+            const isActive = state.selectedCategoryId === cat.id;
+            const totalCount = countMusclesInSubtree(cat.id);
+            const padLeft = 8 + depth * 16;
+
+            html +=
+              '<div class="tree-row ' + (isActive ? 'active' : '') + '" style="padding-left: ' + padLeft + 'px;" data-select-cat="' + escapeHtml(cat.id) + '">' +
+                '<div class="tree-row-left">' +
+                  (hasChildren
+                    ? '<button type="button" class="tree-toggle" data-toggle-cat="' + escapeHtml(cat.id) + '" title="Mở/Thu gọn">' + (isExpanded ? '▾' : '▸') + '</button>'
+                    : '<span class="tree-toggle-spacer"></span>') +
+                  '<span class="tree-name" title="' + escapeHtml(cat.name) + '">' + escapeHtml(cat.name) + '</span>' +
+                '</div>' +
+                '<div class="flex-row" style="gap: 4px; flex-wrap: nowrap;">' +
+                  '<span class="tree-count">' + totalCount + '</span>' +
+                  '<div class="tree-actions">' +
+                    '<button type="button" class="tree-act-btn" data-cat-add="' + escapeHtml(cat.id) + '" title="Thêm nhóm con">+</button>' +
+                    '<button type="button" class="tree-act-btn" data-cat-edit="' + escapeHtml(cat.id) + '" title="Sửa tên / Chuyển nhóm">✎</button>' +
+                    '<button type="button" class="tree-act-btn del" data-cat-del="' + escapeHtml(cat.id) + '" title="Xóa nhóm">🗑</button>' +
+                  '</div>' +
+                '</div>' +
+              '</div>';
+
+            if (hasChildren && isExpanded) {
+              renderBranch(cat.id, depth + 1);
+            }
+          });
+        }
+
+        renderBranch(null, 0);
+
+        // Mục "Chưa phân nhóm" (chỉ hiện nếu có cơ chưa có nhóm)
+        const uncatCount = state.muscles.filter((m) => !m.categoryId || !getCategoryById(m.categoryId)).length;
+        if (uncatCount > 0) {
+          html +=
+            '<div class="tree-row ' + (state.selectedCategoryId === 'UNCAT' ? 'active' : '') + '" data-select-cat="UNCAT" style="margin-top: 6px; border-top: 1px dashed var(--border);">' +
+              '<div class="tree-row-left">' +
+                '<span class="tree-toggle-spacer"></span>' +
+                '<span class="tree-name">📂 Chưa phân nhóm</span>' +
+              '</div>' +
+              '<span class="tree-count">' + uncatCount + '</span>' +
+            '</div>';
+        }
+
+        container.innerHTML = html;
+      }
+
+      function getFilteredMuscles() {
+        const q = state.searchQuery.toLowerCase().trim();
+        let allowedCatIds = null;
+        if (state.selectedCategoryId !== 'ALL' && state.selectedCategoryId !== 'UNCAT') {
+          allowedCatIds = getDescendantCategoryIds(state.selectedCategoryId);
+        }
+
+        return state.muscles.filter((m) => {
+          let matchCat = true;
+          if (state.selectedCategoryId === 'UNCAT') {
+            matchCat = !m.categoryId || !getCategoryById(m.categoryId);
+          } else if (allowedCatIds) {
+            matchCat = Boolean(m.categoryId && allowedCatIds.has(m.categoryId));
+          }
+
+          if (!matchCat) return false;
+          if (!q) return true;
+          const catStr = getCategoryBreadcrumb(m.categoryId).toLowerCase();
+          return (
+            m.name.toLowerCase().includes(q) ||
+            catStr.includes(q) ||
+            m.origin.toLowerCase().includes(q) ||
+            m.insertion.toLowerCase().includes(q) ||
+            m.innervation.toLowerCase().includes(q) ||
+            m.action.toLowerCase().includes(q)
+          );
+        });
+      }
+
+      function renderStudyTab() {
+        renderCategoryTree();
+        $('btn-mode-list').classList.toggle('active', state.studyMode === 'list');
+        $('btn-mode-flashcard').classList.toggle('active', state.studyMode === 'flashcard');
+
+        const activeLabel =
+          state.selectedCategoryId === 'ALL' ? 'Tất cả cơ' :
+          (state.selectedCategoryId === 'UNCAT' ? 'Chưa phân nhóm' : getCategoryBreadcrumb(state.selectedCategoryId));
+        $('active-category-label').textContent = activeLabel;
+
+        const filtered = getFilteredMuscles();
+        $('filtered-count-label').textContent = filtered.length + ' cơ';
+
+        if (state.studyMode === 'list') {
+          $('study-list-view').classList.remove('hidden');
+          $('study-flashcard-view').classList.add('hidden');
+          renderMuscleList(filtered);
+        } else {
+          $('study-list-view').classList.add('hidden');
+          $('study-flashcard-view').classList.remove('hidden');
+          state.fcList = filtered.slice();
+          if (state.fcIndex >= state.fcList.length) state.fcIndex = 0;
+          renderFlashcardView();
+        }
+      }
+
+      function renderMuscleList(list) {
+        const grid = $('muscle-cards-grid');
+        const empty = $('empty-list-state');
+        if (list.length === 0) {
+          grid.innerHTML = '';
+          empty.classList.remove('hidden');
+          return;
+        }
+        empty.classList.add('hidden');
+
+        grid.innerHTML = list.map((m) =>
+          '<article class="muscle-card">' +
+            '<div class="muscle-card-head">' +
+              '<div>' +
+                '<span class="badge-breadcrumb">' + escapeHtml(getCategoryBreadcrumb(m.categoryId)) + '</span>' +
+                '<h3 class="muscle-card-title">' + escapeHtml(m.name) + '</h3>' +
+              '</div>' +
+              '<div class="flex-row" style="gap: 4px; flex-shrink: 0;">' +
+                '<button type="button" class="btn btn-secondary btn-xs" data-action="edit" data-id="' + escapeHtml(m.id) + '">Sửa</button>' +
+                '<button type="button" class="btn btn-ghost btn-xs" style="color: var(--rose);" data-action="delete" data-id="' + escapeHtml(m.id) + '">Xóa</button>' +
+              '</div>' +
+            '</div>' +
+            '<div class="field-list">' +
+              '<div class="field-box"><strong class="c-origin">Nguyên ủy:</strong> ' + escapeHtml(m.origin) + '</div>' +
+              '<div class="field-box"><strong class="c-insertion">Bám tận:</strong> ' + escapeHtml(m.insertion) + '</div>' +
+              '<div class="field-box"><strong class="c-innervation">Thần kinh chi phối:</strong> ' + escapeHtml(m.innervation) + '</div>' +
+              '<div class="field-box"><strong class="c-action">Động tác:</strong> ' + escapeHtml(m.action) + '</div>' +
+            '</div>' +
+          '</article>'
+        ).join('');
+      }
+
+      function exportDataJSON() {
+        const payload = {
+          version: 2,
+          exportedAt: new Date().toISOString(),
+          categories: state.categories,
+          muscles: state.muscles
+        };
+        const blob = new Blob([JSON.stringify(payload, null, 2)], { type: 'application/json' });
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement('a');
+        a.href = url;
+        a.download = 'giaiphau_heco_backup.json';
+        document.body.appendChild(a);
+        a.click();
+        a.remove();
+        URL.revokeObjectURL(url);
+        showToast('Đã xuất file JSON (gồm cả cây nhóm và danh sách cơ)!');
+      }
+
+      function handleImportFile(e) {
+        const file = e.target.files && e.target.files[0];
+        e.target.value = '';
+        if (!file) return;
+
+        const reader = new FileReader();
+        reader.onload = () => {
+          try {
+            const parsed = JSON.parse(String(reader.result || ''));
+            let impCats = [];
+            let impMuscles = [];
+
+            if (Array.isArray(parsed)) {
+              // Tương thích ngược với file JSON cũ chỉ chứa mảng cơ
+              impMuscles = parsed.filter((m) => m && typeof m.name === 'string' && m.name.trim());
+            } else if (parsed && Array.isArray(parsed.muscles)) {
+              impCats = Array.isArray(parsed.categories) ? parsed.categories : [];
+              impMuscles = parsed.muscles.filter((m) => m && typeof m.name === 'string' && m.name.trim());
+            } else {
+              throw new Error('File không đúng định dạng JSON của ứng dụng.');
+            }
+
+            if (impMuscles.length === 0) throw new Error('File JSON không có dữ liệu cơ hợp lệ.');
+
+            showConfirmModal(
+              'Nhập dữ liệu JSON',
+              'Tìm thấy ' + impMuscles.length + ' cơ' + (impCats.length ? ' và ' + impCats.length + ' nhóm' : '') + '. Bạn muốn Gộp thêm hay Ghi đè dữ liệu hiện tại?',
+              [
+                { label: 'Hủy', className: 'btn btn-ghost btn-sm' },
+                {
+                  label: 'Gộp thêm',
+                  className: 'btn btn-primary btn-sm',
+                  onClick: () => {
+                    impCats.forEach((c) => {
+                      if (c.id && !getCategoryById(c.id)) state.categories.push(c);
+                    });
+                    const normalized = impMuscles.map((m, i) => ({
+                      id: 'imp-' + Date.now() + '-' + i,
+                      name: String(m.name).trim(),
+                      categoryId: m.categoryId || (m.region ? ensureCategoryPath([m.region]) : null),
+                      origin: String(m.origin || '').trim(),
+                      insertion: String(m.insertion || '').trim(),
+                      innervation: String(m.innervation || '').trim(),
+                      action: String(m.action || '').trim()
+                    }));
+                    state.muscles = normalized.concat(state.muscles);
+                    saveData();
+                    refreshAllCategorySelects();
+                    renderStudyTab();
+                    showToast('Đã gộp thêm ' + normalized.length + ' cơ!');
+                  }
+                },
+                {
+                  label: 'Ghi đè tất cả',
+                  className: 'btn btn-danger btn-sm',
+                  onClick: () => {
+                    if (impCats.length > 0) state.categories = impCats;
+                    state.muscles = impMuscles.map((m, i) => ({
+                      id: m.id || ('imp-' + Date.now() + '-' + i),
+                      name: String(m.name).trim(),
+                      categoryId: m.categoryId || (m.region ? ensureCategoryPath([m.region]) : null),
+                      origin: String(m.origin || '').trim(),
+                      insertion: String(m.insertion || '').trim(),
+                      innervation: String(m.innervation || '').trim(),
+                      action: String(m.action || '').trim()
+                    }));
+                    state.selectedCategoryId = 'ALL';
+                    saveData();
+                    refreshAllCategorySelects();
+                    renderStudyTab();
+                    showToast('Đã ghi đè ' + state.muscles.length + ' cơ!');
+                  }
+                }
+              ]
+            );
+          } catch (err) {
+            showToast(err.message || 'File JSON không hợp lệ.', 'error');
+          }
+        };
+        reader.readAsText(file);
+      }
+
+      // Flashcard
+      function resetFcCardState() {
+        state.fcFlipped = false;
+        state.fcRevealed = { origin: false, insertion: false, innervation: false, action: false };
+        $('fc-3d-inner').classList.remove('is-flipped');
+      }
+
+      function renderFlashcardView() {
+        $('btn-fc-style-flip').classList.toggle('active', state.fcStyle === 'flip');
+        $('btn-fc-style-reveal').classList.toggle('active', state.fcStyle === 'reveal');
+
+        const hasCards = state.fcList.length > 0;
+        $('fc-empty-state').classList.toggle('hidden', hasCards);
+        $('fc-stage').classList.toggle('hidden', !hasCards);
+        if (!hasCards) return;
+
+        $('fc-mode-flip-container').classList.toggle('hidden', state.fcStyle !== 'flip');
+        $('fc-mode-reveal-container').classList.toggle('hidden', state.fcStyle !== 'reveal');
+
+        resetFcCardState();
+        renderCurrentFlashcard();
+      }
+
+      function renderCurrentFlashcard() {
+        if (state.fcList.length === 0) return;
+        const m = state.fcList[state.fcIndex];
+        const showHint = $('fc-show-region-hint').checked;
+        const breadcrumb = getCategoryBreadcrumb(m.categoryId);
+
+        $('fc-progress-text').textContent = 'Thẻ ' + (state.fcIndex + 1) + ' / ' + state.fcList.length;
+
+        $('fc-front-region').textContent = breadcrumb;
+        $('fc-front-region').classList.toggle('hidden', !showHint);
+        $('fc-front-name').textContent = m.name;
+
+        $('fc-back-name').textContent = m.name;
+        $('fc-back-region').textContent = breadcrumb;
+        $('fc-back-origin').textContent = m.origin;
+        $('fc-back-insertion').textContent = m.insertion;
+        $('fc-back-innervation').textContent = m.innervation;
+        $('fc-back-action').textContent = m.action;
+
+        $('fc-rev-region').textContent = breadcrumb;
+        $('fc-rev-region').classList.toggle('hidden', !showHint);
+        $('fc-rev-name').textContent = m.name;
+        renderRevealGrid(m);
+      }
+
+      function renderRevealGrid(m) {
+        const allRev = FIELD_META.every((f) => state.fcRevealed[f.key]);
+        $('btn-reveal-all').textContent = allRev ? 'Ẩn tất cả' : 'Hiện tất cả';
+
+        $('fc-reveal-grid').innerHTML = FIELD_META.map((f) => {
+          const isRev = state.fcRevealed[f.key];
+          return '<div class="reveal-box ' + (isRev ? 'revealed' : '') + '" data-reveal-key="' + f.key + '">' +
+            '<div class="reveal-label ' + f.cls + '">' + f.label + '</div>' +
+            (isRev
+              ? '<div class="reveal-content">' + escapeHtml(m[f.key]) + '</div>'
+              : '<div class="reveal-placeholder">👁 Bấm để hiện đáp án</div>') +
+          '</div>';
+        }).join('');
+      }
+
+      function nextFlashcard() {
+        if (state.fcList.length === 0) return;
+        state.fcIndex = (state.fcIndex + 1) % state.fcList.length;
+        resetFcCardState();
+        renderCurrentFlashcard();
+      }
+
+      function prevFlashcard() {
+        if (state.fcList.length === 0) return;
+        state.fcIndex = (state.fcIndex - 1 + state.fcList.length) % state.fcList.length;
+        resetFcCardState();
+        renderCurrentFlashcard();
+      }
+
+      // =======================================================================
+      // 12. TAB 3: KIỂM TRA (QUIZ THEO CÂY PHÂN NHÓM)
+      // =======================================================================
+      function startQuiz() {
+        const catId = $('quiz-category').value;
+        const typeEl = document.querySelector('input[name="quiz-type"]:checked');
+        const type = typeEl ? typeEl.value : 'mcq';
+        const countVal = $('quiz-count').value;
+
+        let pool = state.muscles.slice();
+        if (catId && catId !== 'ALL') {
+          const allowed = getDescendantCategoryIds(catId);
+          pool = state.muscles.filter((m) => m.categoryId && allowed.has(m.categoryId));
+        }
+
+        if (pool.length === 0) {
+          showToast('Không có cơ nào trong nhóm đã chọn để tạo Quiz.', 'error');
+          return;
+        }
+
+        const count = countVal === 'all' ? pool.length : Math.min(parseInt(countVal, 10), pool.length * 4);
+        const shuffledPool = pool.slice().sort(() => Math.random() - 0.5);
+        const distractorPool = pool.length >= 4 ? pool : state.muscles;
+        const questions = [];
+
+        for (let i = 0; i < count; i++) {
+          const target = shuffledPool[i % shuffledPool.length];
+          const field = FIELD_META[Math.floor(Math.random() * FIELD_META.length)];
+          const isReverse = type === 'mcq' && distractorPool.length >= 2 && Math.random() < 0.35;
+
+          if (type === 'mcq') {
+            if (isReverse) {
+              const prompt = 'Cơ nào có ' + field.label.toLowerCase() + ' là: "' + target[field.key] + '"?';
+              const correct = target.name;
+              const distractors = Array.from(new Set(distractorPool.filter((m) => m.id !== target.id).map((m) => m.name)))
+                .sort(() => Math.random() - 0.5)
+                .slice(0, 3);
+              const options = [correct].concat(distractors).sort(() => Math.random() - 0.5);
+              questions.push({ muscle: target, prompt, correct, options });
+            } else {
+              const prompt = field.label + ' của "' + target.name + '" là gì?';
+              const correct = target[field.key];
+              const distractors = Array.from(new Set(distractorPool.filter((m) => m.id !== target.id && m[field.key] !== correct).map((m) => m[field.key])))
+                .sort(() => Math.random() - 0.5)
+                .slice(0, 3);
+              const options = [correct].concat(distractors).sort(() => Math.random() - 0.5);
+              questions.push({ muscle: target, prompt, correct, options });
+            }
+          } else {
+            questions.push({
+              muscle: target,
+              prompt: 'Hãy nêu ' + field.label + ' của "' + target.name + '":',
+              correct: target[field.key],
+              options: []
+            });
+          }
+        }
+
+        state.quiz = {
+          active: true,
+          type,
+          questions,
+          currentIndex: 0,
+          score: 0,
+          answered: false,
+          wrongItems: []
+        };
+
+        $('quiz-setup-panel').classList.add('hidden');
+        $('quiz-summary-panel').classList.add('hidden');
+        $('quiz-active-panel').classList.remove('hidden');
+        renderQuizQuestion();
+      }
+
+      function renderQuizQuestion() {
+        const qState = state.quiz;
+        const q = qState.questions[qState.currentIndex];
+        qState.answered = false;
+
+        const total = qState.questions.length;
+        $('quiz-progress-label').textContent = 'Câu ' + (qState.currentIndex + 1) + ' / ' + total;
+        $('quiz-progress-bar').style.width = (((qState.currentIndex + 1) / total) * 100) + '%';
+        $('quiz-score-live').textContent = 'Đúng: ' + qState.score;
+
+        $('quiz-q-badge').textContent = getCategoryBreadcrumb(q.muscle.categoryId);
+        $('quiz-q-text').textContent = q.prompt;
+        $('quiz-explanation-box').classList.add('hidden');
+        $('quiz-next-wrap').classList.add('hidden');
+        $('btn-quiz-next').textContent = qState.currentIndex === total - 1 ? 'Xem kết quả →' : 'Câu tiếp theo →';
+
+        if (qState.type === 'mcq') {
+          $('quiz-fill-area').classList.add('hidden');
+          const optWrap = $('quiz-mcq-options');
+          optWrap.classList.remove('hidden');
+          const letters = ['A', 'B', 'C', 'D'];
+          optWrap.innerHTML = q.options.map((opt, idx) =>
+            '<button type="button" class="quiz-option-btn" data-opt-idx="' + idx + '">' +
+              '<span class="quiz-option-letter">' + letters[idx] + '</span>' +
+              '<span>' + escapeHtml(opt) + '</span>' +
+            '</button>'
+          ).join('');
+        } else {
+          $('quiz-mcq-options').classList.add('hidden');
+          $('quiz-fill-area').classList.remove('hidden');
+          $('quiz-fill-input').value = '';
+          $('quiz-fill-input').disabled = false;
+          $('quiz-fill-check-wrap').classList.remove('hidden');
+          $('quiz-fill-compare').classList.add('hidden');
+        }
+      }
+
+      function showQuizExplanation(m) {
+        $('quiz-exp-name').textContent = m.name;
+        $('quiz-exp-origin').textContent = m.origin;
+        $('quiz-exp-insertion').textContent = m.insertion;
+        $('quiz-exp-innervation').textContent = m.innervation;
+        $('quiz-exp-action').textContent = m.action;
+        $('quiz-explanation-box').classList.remove('hidden');
+      }
+
+      function selectMcqOption(idx) {
+        if (state.quiz.answered) return;
+        state.quiz.answered = true;
+
+        const q = state.quiz.questions[state.quiz.currentIndex];
+        const chosen = q.options[idx];
+        const isCorrect = chosen === q.correct;
+
+        if (isCorrect) {
+          state.quiz.score++;
+        } else {
+          state.quiz.wrongItems.push({ prompt: q.prompt, yourAnswer: chosen, correctAnswer: q.correct });
+        }
+
+        const btns = $('quiz-mcq-options').querySelectorAll('.quiz-option-btn');
+        btns.forEach((btn, i) => {
+          btn.disabled = true;
+          if (q.options[i] === q.correct) btn.classList.add('correct');
+          else if (i === idx && !isCorrect) btn.classList.add('wrong');
+        });
+
+        $('quiz-score-live').textContent = 'Đúng: ' + state.quiz.score;
+        showQuizExplanation(q.muscle);
+        $('quiz-next-wrap').classList.remove('hidden');
+      }
+
+      function nextQuizQuestion() {
+        if (state.quiz.currentIndex < state.quiz.questions.length - 1) {
+          state.quiz.currentIndex++;
+          renderQuizQuestion();
+        } else {
+          showQuizSummary();
+        }
+      }
+
+      function showQuizSummary() {
+        $('quiz-active-panel').classList.add('hidden');
+        $('quiz-summary-panel').classList.remove('hidden');
+        const total = state.quiz.questions.length;
+        const pct = Math.round((state.quiz.score / total) * 100);
+        $('quiz-final-score').textContent = state.quiz.score + ' / ' + total + ' (' + pct + '%)';
+
+        if (state.quiz.wrongItems.length === 0) {
+          $('quiz-wrong-section').classList.add('hidden');
+        } else {
+          $('quiz-wrong-section').classList.remove('hidden');
+          $('quiz-wrong-list').innerHTML = state.quiz.wrongItems.map((item) =>
+            '<div class="field-box" style="border: 1px solid var(--rose-border); background: var(--rose-soft);">' +
+              '<div style="font-weight: 700; margin-bottom: 4px;">' + escapeHtml(item.prompt) + '</div>' +
+              '<div style="color: var(--rose);"><strong>Bạn chọn/nhập:</strong> ' + escapeHtml(item.yourAnswer) + '</div>' +
+              '<div style="color: var(--emerald);"><strong>Đáp án đúng:</strong> ' + escapeHtml(item.correctAnswer) + '</div>' +
+            '</div>'
+          ).join('');
+        }
+      }
+
+      function resetQuizToSetup() {
+        state.quiz.active = false;
+        $('quiz-active-panel').classList.add('hidden');
+        $('quiz-summary-panel').classList.add('hidden');
+        $('quiz-setup-panel').classList.remove('hidden');
+      }
+
+      // =======================================================================
+      // 13. GẮN SỰ KIỆN SAU KHI DOM SẴN SÀNG
+      // =======================================================================
+      document.addEventListener('DOMContentLoaded', () => {
+        initTheme();
+        loadSettings();
+        loadData();
+        refreshAllCategorySelects();
+        switchTab('scanner');
+
+        // Điều hướng & Navbar
+        $('brand-logo').addEventListener('click', () => switchTab('scanner'));
+        document.querySelectorAll('.nav-tab-btn').forEach((btn) => {
+          btn.addEventListener('click', () => switchTab(btn.dataset.tab));
+        });
+        $('btn-toggle-theme').addEventListener('click', toggleTheme);
+        $('btn-open-settings').addEventListener('click', openSettingsModal);
+        $('btn-banner-settings').addEventListener('click', openSettingsModal);
+
+        // Modal Cài đặt API
+        $('btn-close-settings').addEventListener('click', closeSettingsModal);
+        $('btn-cancel-settings').addEventListener('click', closeSettingsModal);
+        $('btn-save-settings').addEventListener('click', saveSettings);
+        $('btn-fetch-models').addEventListener('click', handleFetchModelsClick);
+        $('btn-toggle-key-vis').addEventListener('click', () => {
+          const inp = $('modal-api-key');
+          const isPwd = inp.type === 'password';
+          inp.type = isPwd ? 'text' : 'password';
+          $('btn-toggle-key-vis').textContent = isPwd ? 'Ẩn' : 'Hiện';
+        });
+        $('btn-clear-api-key').addEventListener('click', () => {
+          $('modal-api-key').value = '';
+          state.apiKey = '';
+          localStorage.removeItem(STORAGE_KEYS.API_KEY);
+          updateApiStatusUI();
+          showToast('Đã xóa Gemini API Key', 'info');
+        });
+        $('modal-model-select').addEventListener('change', (e) => {
+          $('modal-model-custom').classList.toggle('hidden', e.target.value !== 'custom');
+        });
+        $('settings-modal').addEventListener('click', (e) => {
+          if (e.target === $('settings-modal')) closeSettingsModal();
+        });
+
+        // Modal Thêm/Sửa Nhóm
+        $('btn-close-cat-modal').addEventListener('click', closeCategoryModal);
+        $('btn-cancel-cat-modal').addEventListener('click', closeCategoryModal);
+        $('category-form').addEventListener('submit', handleCategoryFormSubmit);
+        $('category-modal').addEventListener('click', (e) => {
+          if (e.target === $('category-modal')) closeCategoryModal();
+        });
+
+        // Tab 1: Quét AI & Form thủ công
+        $('btn-fill-sample').addEventListener('click', () => {
+          $('ai-input-text').value = SAMPLE_SCAN_TEXT;
+          hideAiError();
+          showToast('Đã dán văn bản mẫu (Vùng cẳng tay trước - Lớp giữa & Lớp sâu)!', 'info');
+        });
+        $('btn-clear-scanner').addEventListener('click', () => {
+          $('ai-input-text').value = '';
+          hideAiError();
+        });
+        $('btn-scan-ai').addEventListener('click', scanWithGemini);
+        $('btn-preview-select-all').addEventListener('click', () => {
+          state.previewMuscles.forEach((m) => (m.selected = true));
+          renderMultiPreview();
+        });
+        $('btn-preview-deselect-all').addEventListener('click', () => {
+          state.previewMuscles.forEach((m) => (m.selected = false));
+          renderMultiPreview();
+        });
+        $('btn-preview-close').addEventListener('click', closeMultiPreview);
+        $('btn-save-preview-selected').addEventListener('click', saveSelectedPreviewMuscles);
+
+        $('ai-multi-list').addEventListener('click', (e) => {
+          const head = e.target.closest('[data-preview-toggle]');
+          if (!head) return;
+          const idx = parseInt(head.dataset.previewToggle, 10);
+          if (isNaN(idx) || !state.previewMuscles[idx]) return;
+          if (e.target.tagName === 'INPUT') {
+            state.previewMuscles[idx].selected = e.target.checked;
+          } else {
+            state.previewMuscles[idx].selected = !state.previewMuscles[idx].selected;
+          }
+          renderMultiPreview();
+        });
+
+        $('ai-multi-list').addEventListener('change', (e) => {
+          const sel = e.target.closest('select[data-preview-cat]');
+          if (!sel) return;
+          const idx = parseInt(sel.dataset.previewCat, 10);
+          if (isNaN(idx) || !state.previewMuscles[idx]) return;
+          if (sel.value === '__AUTO__') {
+            state.previewMuscles[idx].categoryId = null;
+            state.previewMuscles[idx].useAutoPath = true;
+          } else {
+            state.previewMuscles[idx].categoryId = sel.value || null;
+            state.previewMuscles[idx].useAutoPath = false;
+          }
+        });
+
+        $('btn-apply-suggested-path').addEventListener('click', () => {
+          if (!state.pendingSuggestedPath) return;
+          const newCatId = ensureCategoryPath(state.pendingSuggestedPath);
+          populateCategorySelect($('input-category'), { includeUncat: true, selectedValue: newCatId || '' });
+          state.pendingSuggestedPath = null;
+          $('ai-suggested-path-bar').classList.add('hidden');
+          showToast('Đã tạo và chọn nhóm mới!');
+        });
+
+        $('btn-quick-add-cat').addEventListener('click', () => {
+          const currentSelected = $('input-category').value || null;
+          openCategoryModal('create', {
+            parentId: currentSelected,
+            onCreated: (newId) => {
+              populateCategorySelect($('input-category'), { includeUncat: true, selectedValue: newId });
+            }
+          });
+        });
+
+        $('muscle-form').addEventListener('submit', handleFormSubmit);
+        $('btn-reset-form').addEventListener('click', resetForm);
+        $('btn-cancel-edit').addEventListener('click', resetForm);
+
+        // Tab 2: Cây Phân Nhóm
+        $('btn-add-root-cat').addEventListener('click', () => openCategoryModal('create', { parentId: null }));
+
+        $('category-tree-list').addEventListener('click', (e) => {
+          const toggleBtn = e.target.closest('[data-toggle-cat]');
+          if (toggleBtn) {
+            e.stopPropagation();
+            const id = toggleBtn.dataset.toggleCat;
+            if (state.expandedCatIds.has(id)) state.expandedCatIds.delete(id);
+            else state.expandedCatIds.add(id);
+            renderCategoryTree();
+            return;
+          }
+
+          const addBtn = e.target.closest('[data-cat-add]');
+          if (addBtn) {
+            e.stopPropagation();
+            openCategoryModal('create', { parentId: addBtn.dataset.catAdd });
+            return;
+          }
+
+          const editBtn = e.target.closest('[data-cat-edit]');
+          if (editBtn) {
+            e.stopPropagation();
+            openCategoryModal('edit', { catId: editBtn.dataset.catEdit });
+            return;
+          }
+
+          const delBtn = e.target.closest('[data-cat-del]');
+          if (delBtn) {
+            e.stopPropagation();
+            confirmDeleteCategory(delBtn.dataset.catDel);
+            return;
+          }
+
+          const row = e.target.closest('[data-select-cat]');
+          if (row) {
+            state.selectedCategoryId = row.dataset.selectCat;
+            state.fcIndex = 0;
+            renderStudyTab();
+          }
+        });
+
+        // Tab 2: Tìm kiếm, Chế độ xem, Export/Import
+        $('search-input').addEventListener('input', (e) => {
+          state.searchQuery = e.target.value;
+          renderStudyTab();
+        });
+        $('btn-mode-list').addEventListener('click', () => {
+          state.studyMode = 'list';
+          renderStudyTab();
+        });
+        $('btn-mode-flashcard').addEventListener('click', () => {
+          state.studyMode = 'flashcard';
+          renderStudyTab();
+        });
+        $('btn-export-json').addEventListener('click', exportDataJSON);
+        $('btn-import-json').addEventListener('click', () => $('hidden-import-input').click());
+        $('hidden-import-input').addEventListener('change', handleImportFile);
+
+        // Nút Sửa / Xóa cơ
+        $('muscle-cards-grid').addEventListener('click', (e) => {
+          const btn = e.target.closest('button[data-action]');
+          if (!btn) return;
+          const id = btn.dataset.id;
+          const action = btn.dataset.action;
+          const target = state.muscles.find((m) => m.id === id);
+          if (!target) return;
+
+          if (action === 'edit') {
+            switchTab('scanner');
+            fillFormWithMuscle(target, true);
+            $('manual-form-card').scrollIntoView({ behavior: 'smooth', block: 'center' });
+          } else if (action === 'delete') {
+            showConfirmModal(
+              'Xóa cơ khỏi bộ thẻ?',
+              'Bạn có chắc chắn muốn xóa "' + target.name + '" không?',
+              [
+                { label: 'Hủy', className: 'btn btn-ghost btn-sm' },
+                {
+                  label: 'Xóa ngay',
+                  className: 'btn btn-danger btn-sm',
+                  onClick: () => {
+                    state.muscles = state.muscles.filter((m) => m.id !== id);
+                    saveData();
+                    renderStudyTab();
+                    showToast('Đã xóa "' + target.name + '"', 'info');
+                  }
+                }
+              ]
+            );
+          }
+        });
+
+        // Flashcard controls
+        $('btn-fc-style-flip').addEventListener('click', () => {
+          state.fcStyle = 'flip';
+          renderFlashcardView();
+        });
+        $('btn-fc-style-reveal').addEventListener('click', () => {
+          state.fcStyle = 'reveal';
+          renderFlashcardView();
+        });
+        $('btn-fc-shuffle').addEventListener('click', () => {
+          for (let i = state.fcList.length - 1; i > 0; i--) {
+            const j = Math.floor(Math.random() * (i + 1));
+            const tmp = state.fcList[i];
+            state.fcList[i] = state.fcList[j];
+            state.fcList[j] = tmp;
+          }
+          state.fcIndex = 0;
+          resetFcCardState();
+          renderCurrentFlashcard();
+          showToast('Đã trộn ngẫu nhiên bộ thẻ!', 'info');
+        });
+        $('fc-show-region-hint').addEventListener('change', renderCurrentFlashcard);
+        $('fc-mode-flip-container').addEventListener('click', () => {
+          state.fcFlipped = !state.fcFlipped;
+          $('fc-3d-inner').classList.toggle('is-flipped', state.fcFlipped);
+        });
+        $('btn-reveal-all').addEventListener('click', () => {
+          const allRev = FIELD_META.every((f) => state.fcRevealed[f.key]);
+          FIELD_META.forEach((f) => (state.fcRevealed[f.key] = !allRev));
+          renderRevealGrid(state.fcList[state.fcIndex]);
+        });
+        $('fc-reveal-grid').addEventListener('click', (e) => {
+          const box = e.target.closest('.reveal-box');
+          if (!box) return;
+          const key = box.dataset.revealKey;
+          state.fcRevealed[key] = !state.fcRevealed[key];
+          renderRevealGrid(state.fcList[state.fcIndex]);
+        });
+        $('btn-fc-prev').addEventListener('click', prevFlashcard);
+        $('btn-fc-next').addEventListener('click', nextFlashcard);
+
+        document.addEventListener('keydown', (e) => {
+          if (state.activeTab !== 'study' || state.studyMode !== 'flashcard') return;
+          if (['INPUT', 'TEXTAREA', 'SELECT'].includes(document.activeElement.tagName)) return;
+          if (e.code === 'ArrowRight') { e.preventDefault(); nextFlashcard(); }
+          else if (e.code === 'ArrowLeft') { e.preventDefault(); prevFlashcard(); }
+          else if (e.code === 'Space' && state.fcStyle === 'flip') {
+            e.preventDefault();
+            state.fcFlipped = !state.fcFlipped;
+            $('fc-3d-inner').classList.toggle('is-flipped', state.fcFlipped);
+          }
+        });
+
+        // Tab 3: Quiz
+        $('quiz-type-group').addEventListener('click', (e) => {
+          const card = e.target.closest('.radio-card');
+          if (!card) return;
+          document.querySelectorAll('#quiz-type-group .radio-card').forEach((c) => c.classList.remove('selected'));
+          card.classList.add('selected');
+          const radio = card.querySelector('input[type="radio"]');
+          if (radio) radio.checked = true;
+        });
+        $('btn-start-quiz').addEventListener('click', startQuiz);
+        $('btn-quit-quiz').addEventListener('click', resetQuizToSetup);
+        $('btn-quiz-restart').addEventListener('click', resetQuizToSetup);
+        $('btn-quiz-next').addEventListener('click', nextQuizQuestion);
+
+        $('quiz-mcq-options').addEventListener('click', (e) => {
+          const btn = e.target.closest('.quiz-option-btn');
+          if (!btn || btn.disabled) return;
+          selectMcqOption(parseInt(btn.dataset.optIdx, 10));
+        });
+
+        $('btn-check-fill').addEventListener('click', () => {
+          const q = state.quiz.questions[state.quiz.currentIndex];
+          const val = $('quiz-fill-input').value.trim();
+          $('quiz-fill-input').disabled = true;
+          $('quiz-fill-check-wrap').classList.add('hidden');
+          $('quiz-fill-user-val').textContent = val || '(Chưa nhập câu trả lời)';
+          $('quiz-fill-correct-val').textContent = q.correct;
+          $('quiz-fill-compare').classList.remove('hidden');
+          showQuizExplanation(q.muscle);
+        });
+        $('btn-grade-correct').addEventListener('click', () => {
+          if (state.quiz.answered) return;
+          state.quiz.answered = true;
+          state.quiz.score++;
+          nextQuizQuestion();
+        });
+        $('btn-grade-wrong').addEventListener('click', () => {
+          if (state.quiz.answered) return;
+          state.quiz.answered = true;
+          const q = state.quiz.questions[state.quiz.currentIndex];
+          state.quiz.wrongItems.push({
+            prompt: q.prompt,
+            yourAnswer: $('quiz-fill-input').value.trim() || '(Trống)',
+            correctAnswer: q.correct
+          });
+          nextQuizQuestion();
+        });
+      });
+    })();
+  </script>
+</body>
+</html>
