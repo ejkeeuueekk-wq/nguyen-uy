@@ -1,0 +1,317 @@
+{
+  "categories": [
+    {
+      "id": "cat-ct",
+      "name": "Chi trên",
+      "parentId": null
+    },
+    {
+      "id": "cat-cd",
+      "name": "Chi dưới",
+      "parentId": null
+    },
+    {
+      "id": "cat-cd-dt",
+      "name": "Vùng đùi trước",
+      "parentId": "cat-cd"
+    },
+    {
+      "id": "cat-dmc",
+      "name": "Đầu mặt cổ",
+      "parentId": null
+    },
+    {
+      "id": "cat-tm",
+      "name": "Thân mình",
+      "parentId": null
+    },
+    {
+      "id": "cat-1797754309816-ekq7",
+      "name": "vùng cẳng tay trước",
+      "parentId": "cat-ct"
+    },
+    {
+      "id": "cat-1797754314232-55r5",
+      "name": "lớp nông",
+      "parentId": "cat-1797754309816-ekq7"
+    },
+    {
+      "id": "cat-1797754318254-i24i",
+      "name": "lớp giữa",
+      "parentId": "cat-1797754309816-ekq7"
+    },
+    {
+      "id": "cat-1797754323602-zg3g",
+      "name": "lớp sâu",
+      "parentId": "cat-1797754309816-ekq7"
+    },
+    {
+      "id": "cat-1797754706155-i52d",
+      "name": "vùng cẳng tay sau",
+      "parentId": "cat-ct"
+    },
+    {
+      "id": "cat-1797755353004-rp0f",
+      "name": "lớp nông",
+      "parentId": "cat-1797754706155-i52d"
+    },
+    {
+      "id": "cat-1797760387330-2lep",
+      "name": "lớp sâu",
+      "parentId": "cat-1797754706155-i52d"
+    }
+  ],
+  "muscles": [
+    {
+      "id": "m-1797760387331-4-79ye",
+      "name": "Cơ duỗi ngón trỏ",
+      "categoryId": "cat-1797760387330-2lep",
+      "origin": "Mặt sau 1/3 dưới xương trụ và màng gian cốt.",
+      "insertion": "Chẽ gân duỗi mặt mu ngón trỏ (ngón II).",
+      "innervation": "Thần kinh gian cốt sau (rễ C7, C8).",
+      "action": "Duỗi độc lập ngón trỏ (và hỗ trợ duỗi cổ tay).",
+      "mediaUrl": ""
+    },
+    {
+      "id": "m-1797760387331-3-yy33",
+      "name": "Cơ duỗi ngón cái dài",
+      "categoryId": "cat-1797760387330-2lep",
+      "origin": "Mặt sau 1/3 giữa xương trụ và màng gian cốt.",
+      "insertion": "Mặt mu nền đốt xa ngón cái.",
+      "innervation": "Thần kinh gian cốt sau (rễ C7, C8).",
+      "action": "Duỗi đốt xa ngón cái (khớp gian đốt).",
+      "mediaUrl": ""
+    },
+    {
+      "id": "m-1797760387331-2-dbvi",
+      "name": "Cơ duỗi ngón cái ngắn",
+      "categoryId": "cat-1797760387330-2lep",
+      "origin": "Mặt sau 1/3 giữa – dưới xương quay và màng gian cốt.",
+      "insertion": "Mặt mu nền đốt gần ngón cái.",
+      "innervation": "Thần kinh gian cốt sau (rễ C7, C8).",
+      "action": "Duỗi đốt gần ngón cái (khớp bàn – đốt).",
+      "mediaUrl": ""
+    },
+    {
+      "id": "m-1797760387331-1-lt44",
+      "name": "Cơ dạng ngón cái dài",
+      "categoryId": "cat-1797760387330-2lep",
+      "origin": "Mặt sau xương trụ, xương quay và màng gian cốt.",
+      "insertion": "Nền xương đốt bàn tay I.",
+      "innervation": "Thần kinh gian cốt sau (rễ C7, C8).",
+      "action": "Dạng và duỗi ngón cái tại khớp cổ tay – bàn tay.",
+      "mediaUrl": ""
+    },
+    {
+      "id": "m-1797760387331-0-x556",
+      "name": "Cơ ngửa",
+      "categoryId": "cat-1797760387330-2lep",
+      "origin": "Mỏm trên lồi cầu ngoài xương cánh tay, dây chằng bên quay/vòng và mào cơ ngửa xương trụ.",
+      "insertion": "Mặt ngoài, mặt sau và mặt trước 1/3 trên xương quay.",
+      "innervation": "Nhánh sâu thần kinh quay (rễ C6, C7).",
+      "action": "Ngửa cẳng tay (chính).",
+      "mediaUrl": ""
+    },
+    {
+      "id": "m-1797755434067-6-3p3x",
+      "name": "Cơ khuỷu",
+      "categoryId": "cat-1797755353004-rp0f",
+      "origin": "Mặt sau mỏm trên lồi cầu ngoài xương cánh tay",
+      "insertion": "Mặt ngoài mỏm khuỷu và phần trên mặt sau xương trụ",
+      "innervation": "Thần kinh quay (rễ C7, C8)",
+      "action": "Hỗ trợ cơ tam đầu duỗi khuỷu và giữ vững khớp khuỷu",
+      "mediaUrl": ""
+    },
+    {
+      "id": "m-1797755434067-5-lq1c",
+      "name": "Cơ duỗi cổ tay trụ",
+      "categoryId": "cat-1797755353004-rp0f",
+      "origin": "Mỏm trên lồi cầu ngoài xương cánh tay và bờ sau xương trụ",
+      "insertion": "Mặt mu nền xương đốt bàn tay V",
+      "innervation": "Thần kinh gian cốt sau (rễ C7, C8)",
+      "action": "Duỗi và khép (nghiêng trụ) cổ tay",
+      "mediaUrl": ""
+    },
+    {
+      "id": "m-1797755434067-4-g68e",
+      "name": "Cơ duỗi ngón út",
+      "categoryId": "cat-1797755353004-rp0f",
+      "origin": "Mỏm trên lồi cầu ngoài xương cánh tay",
+      "insertion": "Chẽ gân duỗi mặt mu ngón út (ngón V)",
+      "innervation": "Thần kinh gian cốt sau (rễ C7, C8)",
+      "action": "Duỗi ngón V (và hỗ trợ duỗi cổ tay)",
+      "mediaUrl": ""
+    },
+    {
+      "id": "m-1797755434067-3-yqub",
+      "name": "Cơ duỗi các ngón",
+      "categoryId": "cat-1797755353004-rp0f",
+      "origin": "Mỏm trên lồi cầu ngoài xương cánh tay",
+      "insertion": "Chia 4 gân tỏa vào chẽ gân duỗi mặt mu đốt giữa và đốt xa ngón II–V",
+      "innervation": "Thần kinh gian cốt sau (rễ C7, C8)",
+      "action": "Duỗi ngón II–V (chủ yếu khớp bàn – đốt) và hỗ trợ duỗi cổ tay",
+      "mediaUrl": ""
+    },
+    {
+      "id": "m-1797755434067-2-kf15",
+      "name": "Cơ duỗi cổ tay quay ngắn",
+      "categoryId": "cat-1797755353004-rp0f",
+      "origin": "Mỏm trên lồi cầu ngoài xương cánh tay (gân duỗi chung)",
+      "insertion": "Mặt mu nền xương đốt bàn tay III",
+      "innervation": "Nhánh sâu thần kinh quay (rễ C7, C8)",
+      "action": "Duỗi và dạng (nghiêng quay) cổ tay",
+      "mediaUrl": ""
+    },
+    {
+      "id": "m-1797755434067-1-e8vq",
+      "name": "Cơ duỗi cổ tay quay dài",
+      "categoryId": "cat-1797755353004-rp0f",
+      "origin": "1/3 dưới mào trên lồi cầu ngoài xương cánh tay",
+      "insertion": "Mặt mu nền xương đốt bàn tay II",
+      "innervation": "Thần kinh quay (rễ C6, C7)",
+      "action": "Duỗi và dạng (nghiêng quay) cổ tay",
+      "mediaUrl": ""
+    },
+    {
+      "id": "m-1797755434067-0-z123",
+      "name": "Cơ cánh tay quay",
+      "categoryId": "cat-1797755353004-rp0f",
+      "origin": "2/3 trên mào trên lồi cầu ngoài xương cánh tay",
+      "insertion": "Mặt ngoài nền mỏm trâm quay",
+      "innervation": "Thần kinh quay (rễ C5, C6)",
+      "action": "Gấp khuỷu (khỏe nhất khi cẳng tay ở tư thế trung gian)",
+      "mediaUrl": ""
+    },
+    {
+      "id": "m-1797754685979-mgcmm",
+      "name": "Cơ gấp các ngón nông",
+      "categoryId": "cat-1797754318254-i24i",
+      "origin": "Đầu cánh tay – trụ bám mỏm trên lồi cầu trong xương cánh tay và mỏm vẹt xương trụ; đầu quay bám nửa trên bờ trước xương quay.",
+      "insertion": "Tách thành 4 gân chẻ đôi (tạo khe cho gân cơ gấp các ngón sâu chui qua) để bám vào hai bờ bên mặt gan thân đốt giữa các ngón II–V.",
+      "innervation": "Thần kinh giữa (rễ C7, C8, T1).",
+      "action": "Gấp đốt giữa các ngón II–V tại khớp gian đốt gần (chính); hỗ trợ gấp khớp bàn – đốt và gấp nhẹ cổ tay.",
+      "mediaUrl": ""
+    },
+    {
+      "id": "m-1797754566772-3-kacr",
+      "name": "Cơ gấp cổ tay trụ",
+      "categoryId": "cat-1797754314232-55r5",
+      "origin": "Đầu cánh tay bám mỏm trên lồi cầu trong xương cánh tay; đầu trụ bám bờ trong mỏm khuỷu và 2/3 trên bờ sau xương trụ.",
+      "insertion": "Trực tiếp vào xương đậu, tiếp nối gián tiếp qua 2 dây chằng (đậu – móc, đậu – bàn) tới móc xương móc và nền xương đốt bàn tay V.",
+      "innervation": "Thần kinh trụ (rễ C7, C8, đôi khi kèm T1) — là cơ duy nhất của lớp nông không do thần kinh giữa chi phối.",
+      "action": "Gấp cổ tay và khép (nghiêng trụ) bàn tay; hỗ trợ gấp nhẹ khớp khuỷu.",
+      "mediaUrl": "https://sketchfab.com/3d-models/flexor-carpi-ulnaris-845988bcb09f418dbd918890efd68fd8"
+    },
+    {
+      "id": "m-1797754566772-2-dzfb",
+      "name": "Cơ gan tay dài",
+      "categoryId": "cat-1797754314232-55r5",
+      "origin": "Mỏm trên lồi cầu trong xương cánh tay (qua gân gấp chung).",
+      "insertion": "Mặt trước mạc giữ gân gấp và đỉnh cân gan tay.",
+      "innervation": "Thần kinh giữa (rễ C7, C8).",
+      "action": "Căng cân gan tay và hỗ trợ gấp nhẹ cổ tay (vắng mặt bẩm sinh ở khoảng 10–15% dân số).",
+      "mediaUrl": "https://sketchfab.com/3d-models/palmaris-longus-1908e48f3dce45c5bfc62d615a71ebf8"
+    },
+    {
+      "id": "m-1797754566772-1-de99",
+      "name": "Cơ gấp cổ tay quay",
+      "categoryId": "cat-1797754314232-55r5",
+      "origin": "Mỏm trên lồi cầu trong xương cánh tay (qua gân gấp chung).",
+      "insertion": "Mặt gan nền xương đốt bàn tay II (thường kèm chẽ nhỏ tới nền xương đốt bàn tay III).",
+      "innervation": "Thần kinh giữa (rễ C6, C7).",
+      "action": "Gấp cổ tay và dạng (nghiêng quay) bàn tay; hỗ trợ gấp nhẹ khớp khuỷu.",
+      "mediaUrl": "https://sketchfab.com/3d-models/flexor-carpi-radialis-7a530b7b9b324ec4a70c4c70f327f5c1"
+    },
+    {
+      "id": "m-1797754566772-0-xnr2",
+      "name": "Cơ sấp tròn",
+      "categoryId": "cat-1797754314232-55r5",
+      "origin": "Đầu cánh tay bám mỏm trên lồi cầu trong xương cánh tay; đầu trụ bám mặt trong mỏm vẹt xương trụ.",
+      "insertion": "Giữa mặt ngoài xương quay (hơi lấn sang mặt trước).",
+      "innervation": "Nhánh cơ từ thần kinh giữa (rễ C6, C7).",
+      "action": "Sấp cẳng tay (chính) và hỗ trợ gấp nhẹ khớp khuỷu.",
+      "mediaUrl": "https://sketchfab.com/3d-models/pronator-teres-62c0f93afe684642ab641b5c85708019"
+    },
+    {
+      "id": "m-1797752782253-2-sv58",
+      "name": "Cơ sấp vuông",
+      "categoryId": "cat-1797754323602-zg3g",
+      "origin": "1/4 dưới mặt trước (và bờ trước) xương trụ.",
+      "insertion": "Các thớ cơ chạy ngang ra ngoài để bám vào 1/4 dưới mặt trước xương quay.",
+      "innervation": "Nhánh thần kinh gian cốt trước tách từ thần kinh giữa (chủ yếu các rễ C8, T1).",
+      "action": "Sấp cẳng tay (động tác chính); giữ vững và ổn định khớp quay – trụ xa.",
+      "mediaUrl": ""
+    },
+    {
+      "id": "m-1797752782253-1-4tu3",
+      "name": "Cơ gấp ngón cái dài",
+      "categoryId": "cat-1797754323602-zg3g",
+      "origin": "Mặt trước thân xương quay (từ dưới lồi củ quay đến bờ trên cơ sấp vuông) và nửa ngoài màng gian cốt liền kề (đôi khi có thêm một bó phụ gọi là bó Gantzer bám vào mỏm vẹt xương trụ hoặc mỏm trên lồi cầu trong xương cánh tay).",
+      "insertion": "Cho 1 gân đi qua phần ngoài cùng của ống cổ tay (trong bao hoạt dịch riêng) rồi chạy dọc mặt gan ngón cái để bám vào mặt gan nền đốt xa ngón cái (ngón I).",
+      "innervation": "Nhánh thần kinh gian cốt trước tách từ thần kinh giữa (chủ yếu các rễ C8, T1).",
+      "action": "Tại ngón cái: Gấp đốt xa ngón cái tại khớp gian đốt (IP), hỗ trợ gấp khớp bàn – đốt và khớp cổ tay – bàn tay ngón cái. Tại cổ tay: Hỗ trợ gấp nhẹ cổ tay.",
+      "mediaUrl": ""
+    },
+    {
+      "id": "m-1797752782253-0-52pe",
+      "name": "Cơ gấp các ngón sâu",
+      "categoryId": "cat-1797754323602-zg3g",
+      "origin": "3/4 trên mặt trước và mặt trong thân xương trụ, mặt trong mỏm vẹt xương trụ và nửa trong mặt trước màng gian cốt cẳng tay.",
+      "insertion": "Tách thành 4 gân xếp trên cùng một mặt phẳng đi qua ống cổ tay. Tới đốt gần các ngón II–V, từng gân chui xuyên qua khe tách đôi của gân cơ gấp các ngón nông để bám vào mặt gan nền đốt xa các ngón II–V.",
+      "innervation": "Chi phối kép (chủ yếu các rễ C8, T1): Nửa ngoài (bó đi tới ngón II, III) do nhánh thần kinh gian cốt trước tách từ thần kinh giữa; Nửa trong (bó đi tới ngón IV, V) do thần kinh trụ.",
+      "action": "Tại các ngón II–V: Gấp đốt xa tại khớp gian đốt xa (DIP), hỗ trợ gấp khớp gian đốt gần (PIP) và khớp bàn – đốt (MCP). Tại cổ tay: Hỗ trợ gấp nhẹ cổ tay.",
+      "mediaUrl": ""
+    },
+    {
+      "id": "m-1797752149323-0-s4gd",
+      "name": "Cơ gấp các ngón nông",
+      "categoryId": "cat-ct",
+      "origin": "Đầu cánh tay – trụ: Mỏm trên lồi cầu trong xương cánh tay (thông qua gân gấp chung), dây chằng bên trụ khớp khuỷu và bờ trong mỏm vẹt xương trụ. Đầu quay: Nửa trên bờ trước xương quay (dọc theo đường chếch xương quay).",
+      "insertion": "Hai bờ bên mặt gan của thân đốt giữa các ngón II–V.",
+      "innervation": "Nhánh cơ từ thần kinh giữa (chủ yếu các rễ C7, C8, T1 của đám rối thần kinh cánh tay).",
+      "action": "Gấp đốt giữa tại khớp gian đốt gần (PIP); góp phần gấp đốt gần (khớp bàn – đốt, MCP) tại các ngón II–V. Hỗ trợ gấp cổ tay và góp phần nhẹ vào gấp khớp khuỷu.",
+      "mediaUrl": ""
+    },
+    {
+      "id": "sample-1",
+      "name": "Cơ nhị đầu cánh tay",
+      "categoryId": "cat-ct",
+      "origin": "Đầu dài: củ trên ổ chảo xương vai; Đầu ngắn: mỏm quạ xương vai.",
+      "insertion": "Lồi củ xương quay và cân cơ nhị đầu vào mạc cẳng tay.",
+      "innervation": "Thần kinh cơ bì (C5 - C6).",
+      "action": "Gấp cẳng tay, ngửa cẳng tay (mạnh nhất khi cẳng tay đang gấp), hỗ trợ gấp cánh tay.",
+      "mediaUrl": ""
+    },
+    {
+      "id": "sample-2",
+      "name": "Cơ delta",
+      "categoryId": "cat-ct",
+      "origin": "1/3 ngoài bờ trước xương đòn, mỏm cùng vai và bờ dưới gai vai.",
+      "insertion": "Lồi củ delta ở mặt ngoài thân xương cánh tay.",
+      "innervation": "Thần kinh nách (C5 - C6).",
+      "action": "Dạng cánh tay (chủ yếu bó giữa); bó trước gấp và xoay trong cánh tay; bó sau duỗi và xoay ngoài cánh tay.",
+      "mediaUrl": ""
+    },
+    {
+      "id": "sample-3",
+      "name": "Cơ tứ đầu đùi",
+      "categoryId": "cat-cd",
+      "origin": "Cơ thẳng đùi: gai chậu trước dưới; Các cơ rộng (ngoài, trong, giữa): thân xương đùi và đường ráp.",
+      "insertion": "Xương bánh chè và qua dây chằng bánh chè bám vào lồi củ xương chày.",
+      "innervation": "Thần kinh đùi (L2 - L4).",
+      "action": "Duỗi cẳng chân mạnh tại khớp gối; riêng cơ thẳng đùi giúp gấp đùi tại khớp hông.",
+      "mediaUrl": ""
+    },
+    {
+      "id": "sample-4",
+      "name": "Cơ ức đòn chũm",
+      "categoryId": "cat-dmc",
+      "origin": "Đầu ức: mặt trước cán xương ức; Đầu đòn: mặt trên 1/3 trong xương đòn.",
+      "insertion": "Mặt ngoài mỏm chũm xương thái dương và nửa ngoài đường gáy trên xương chẩm.",
+      "innervation": "Thần kinh phụ (dây sọ XI) vận động; nhánh C2 - C3 cảm giác bản thể.",
+      "action": "Co một bên: nghiêng đầu cùng bên và xoay mặt sang bên đối diện; Co hai bên: gấp cổ hoặc nâng lồng ngực khi hít vào gắng sức.",
+      "mediaUrl": ""
+    }
+  ],
+  "updatedAt": 1797769904741
+}
